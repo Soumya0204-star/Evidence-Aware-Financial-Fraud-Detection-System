@@ -1,0 +1,247 @@
+{
+  "generated_at": "2026-12-07T05:14:50.663562+00:00",
+  "decision_support_disclaimer": "DECISION-SUPPORT NOTICE: This prioritisation queue ranks suspicious cases solely to assist human analysts under limited review capacity. Model risk scores and heuristic priority scores are NOT proof of fraud or grounds for automatic enforcement. Unverified predictions with low evidence reliability require additional evidence acquisition or human corroboration.",
+  "exposure_supported": false,
+  "exposure_note": "The Elliptic dataset provides 165 anonymized node features without explicit currency amounts or monetary exposure fields (`exposure_supported = False`). Financial exposure is omitted (weight = 0.0) rather than fabricated from anonymized features; exposure ranking activates only when verified transaction amount data is explicitly provided.",
+  "weights": {
+    "base_risk": 0.5,
+    "evidenced_risk": 0.2,
+    "improvable_uncertainty": 0.2,
+    "group_context": 0.1
+  },
+  "total_cases": 203769,
+  "action_counts": {
+    "routine_monitoring": 102658,
+    "analyst_review_well_evidenced": 47103,
+    "monitor_incomplete_evidence": 37399,
+    "acquire_evidence_before_escalation": 15031,
+    "cautious_review_sparse_context": 1578
+  },
+  "ranking_evaluation": {
+    "test_labeled_count": 6687,
+    "test_illicit_count": 169,
+    "rows": [
+      {
+        "ranker": "evidence_aware_priority",
+        "k": 25,
+        "precision_at_k": 0.04,
+        "recall_at_k": 0.0059,
+        "ndcg_at_k": 0.0476,
+        "map_at_k": 0.008,
+        "illicit_hits_at_k": 1,
+        "mean_reliability_at_k": 0.7489,
+        "well_evidenced_share_at_k": 0.76,
+        "evidence_improvable_share_at_k": 0.24
+      },
+      {
+        "ranker": "fraud_score_only",
+        "k": 25,
+        "precision_at_k": 0.04,
+        "recall_at_k": 0.0059,
+        "ndcg_at_k": 0.123,
+        "map_at_k": 0.04,
+        "illicit_hits_at_k": 1,
+        "mean_reliability_at_k": 0.5409,
+        "well_evidenced_share_at_k": 0.32,
+        "evidence_improvable_share_at_k": 0.68
+      },
+      {
+        "ranker": "random_capacity",
+        "k": 25,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0,
+        "map_at_k": 0.0,
+        "illicit_hits_at_k": 0,
+        "mean_reliability_at_k": 0.783,
+        "well_evidenced_share_at_k": 0.8,
+        "evidence_improvable_share_at_k": 0.2
+      },
+      {
+        "ranker": "evidence_aware_priority",
+        "k": 50,
+        "precision_at_k": 0.06,
+        "recall_at_k": 0.0178,
+        "ndcg_at_k": 0.0592,
+        "map_at_k": 0.0065,
+        "illicit_hits_at_k": 3,
+        "mean_reliability_at_k": 0.7098,
+        "well_evidenced_share_at_k": 0.68,
+        "evidence_improvable_share_at_k": 0.32
+      },
+      {
+        "ranker": "fraud_score_only",
+        "k": 50,
+        "precision_at_k": 0.02,
+        "recall_at_k": 0.0059,
+        "ndcg_at_k": 0.0775,
+        "map_at_k": 0.02,
+        "illicit_hits_at_k": 1,
+        "mean_reliability_at_k": 0.6116,
+        "well_evidenced_share_at_k": 0.52,
+        "evidence_improvable_share_at_k": 0.48
+      },
+      {
+        "ranker": "random_capacity",
+        "k": 50,
+        "precision_at_k": 0.02,
+        "recall_at_k": 0.0059,
+        "ndcg_at_k": 0.014,
+        "map_at_k": 0.0004,
+        "illicit_hits_at_k": 1,
+        "mean_reliability_at_k": 0.8099,
+        "well_evidenced_share_at_k": 0.84,
+        "evidence_improvable_share_at_k": 0.16
+      },
+      {
+        "ranker": "evidence_aware_priority",
+        "k": 100,
+        "precision_at_k": 0.05,
+        "recall_at_k": 0.0296,
+        "ndcg_at_k": 0.0513,
+        "map_at_k": 0.0043,
+        "illicit_hits_at_k": 5,
+        "mean_reliability_at_k": 0.7381,
+        "well_evidenced_share_at_k": 0.78,
+        "evidence_improvable_share_at_k": 0.22
+      },
+      {
+        "ranker": "fraud_score_only",
+        "k": 100,
+        "precision_at_k": 0.03,
+        "recall_at_k": 0.0178,
+        "ndcg_at_k": 0.0628,
+        "map_at_k": 0.0106,
+        "illicit_hits_at_k": 3,
+        "mean_reliability_at_k": 0.6089,
+        "well_evidenced_share_at_k": 0.51,
+        "evidence_improvable_share_at_k": 0.49
+      },
+      {
+        "ranker": "random_capacity",
+        "k": 100,
+        "precision_at_k": 0.03,
+        "recall_at_k": 0.0178,
+        "ndcg_at_k": 0.0246,
+        "map_at_k": 0.001,
+        "illicit_hits_at_k": 3,
+        "mean_reliability_at_k": 0.796,
+        "well_evidenced_share_at_k": 0.81,
+        "evidence_improvable_share_at_k": 0.18
+      },
+      {
+        "ranker": "evidence_aware_priority",
+        "k": 250,
+        "precision_at_k": 0.028,
+        "recall_at_k": 0.0414,
+        "ndcg_at_k": 0.0443,
+        "map_at_k": 0.0032,
+        "illicit_hits_at_k": 7,
+        "mean_reliability_at_k": 0.7249,
+        "well_evidenced_share_at_k": 0.752,
+        "evidence_improvable_share_at_k": 0.248
+      },
+      {
+        "ranker": "fraud_score_only",
+        "k": 250,
+        "precision_at_k": 0.032,
+        "recall_at_k": 0.0473,
+        "ndcg_at_k": 0.0656,
+        "map_at_k": 0.0075,
+        "illicit_hits_at_k": 8,
+        "mean_reliability_at_k": 0.6801,
+        "well_evidenced_share_at_k": 0.656,
+        "evidence_improvable_share_at_k": 0.344
+      },
+      {
+        "ranker": "random_capacity",
+        "k": 250,
+        "precision_at_k": 0.02,
+        "recall_at_k": 0.0296,
+        "ndcg_at_k": 0.025,
+        "map_at_k": 0.0008,
+        "illicit_hits_at_k": 5,
+        "mean_reliability_at_k": 0.8093,
+        "well_evidenced_share_at_k": 0.856,
+        "evidence_improvable_share_at_k": 0.132
+      },
+      {
+        "ranker": "evidence_aware_priority",
+        "k": 500,
+        "precision_at_k": 0.038,
+        "recall_at_k": 0.1124,
+        "ndcg_at_k": 0.0896,
+        "map_at_k": 0.0055,
+        "illicit_hits_at_k": 19,
+        "mean_reliability_at_k": 0.7176,
+        "well_evidenced_share_at_k": 0.746,
+        "evidence_improvable_share_at_k": 0.254
+      },
+      {
+        "ranker": "fraud_score_only",
+        "k": 500,
+        "precision_at_k": 0.042,
+        "recall_at_k": 0.1243,
+        "ndcg_at_k": 0.1144,
+        "map_at_k": 0.0102,
+        "illicit_hits_at_k": 21,
+        "mean_reliability_at_k": 0.7029,
+        "well_evidenced_share_at_k": 0.714,
+        "evidence_improvable_share_at_k": 0.286
+      },
+      {
+        "ranker": "random_capacity",
+        "k": 500,
+        "precision_at_k": 0.016,
+        "recall_at_k": 0.0473,
+        "ndcg_at_k": 0.0369,
+        "map_at_k": 0.0012,
+        "illicit_hits_at_k": 8,
+        "mean_reliability_at_k": 0.7921,
+        "well_evidenced_share_at_k": 0.828,
+        "evidence_improvable_share_at_k": 0.158
+      }
+    ]
+  },
+  "feedback_experiment": {
+    "feedback_pool_total": 150,
+    "validated_feedback_accepted": 100,
+    "unvalidated_or_deferred_excluded": 50,
+    "results": [
+      {
+        "condition_key": "baseline_no_feedback",
+        "label": "Baseline (No Feedback Updates)",
+        "feedback_records_used": 0,
+        "test_pr_auc": 0.0487,
+        "test_f1": 0.0497,
+        "test_brier": 0.12859,
+        "precision_at_100": 0.03,
+        "ndcg_at_100": 0.0628
+      },
+      {
+        "condition_key": "validated_feedback_only",
+        "label": "Controlled Update (Validated Feedback Only)",
+        "feedback_records_used": 100,
+        "test_pr_auc": 0.0496,
+        "test_f1": 0.0401,
+        "test_brier": 0.09364,
+        "precision_at_100": 0.03,
+        "ndcg_at_100": 0.0633
+      },
+      {
+        "condition_key": "unvalidated_feedback_included",
+        "label": "Negative Control (Includes Unvalidated Noisy Feedback)",
+        "feedback_records_used": 125,
+        "test_pr_auc": 0.0497,
+        "test_f1": 0.0441,
+        "test_brier": 0.097,
+        "precision_at_100": 0.03,
+        "ndcg_at_100": 0.0633
+      }
+    ]
+  },
+  "figures": {
+    "ranking_comparison": "C:\\Users\\asus\\OneDrive\\Desktop\\Graph Project Data Engineering\\reports\\figures\\investigation_ranking_comparison.png"
+  },
+  "total_pipeline_seconds": 105.68
+}

@@ -1,0 +1,160 @@
+# Central experiment and pipeline configuration
+project:
+  name: evidence-aware-fraud-detection
+  seed: 42
+
+paths:
+  raw_data_dir: data/raw
+  processed_data_dir: data/processed
+  graphs_dir: data/processed/graphs
+  models_dir: data/processed/models
+  groups_dir: data/processed/groups
+  provenance_dir: data/processed/provenance
+  reliability_dir: data/processed/reliability
+  acquisition_dir: data/processed/acquisition
+  updates_dir: data/processed/graph_updates
+  drift_dir: data/processed/drift
+  investigations_dir: data/processed/investigations
+  reference_graph_dir: data/reference
+  reports_dir: reports
+  figures_dir: reports/figures
+
+datasets:
+  primary: elliptic
+  supplementary: paysim
+  elliptic_filenames:
+    features: elliptic_txs_features.csv
+    classes: elliptic_txs_classes.csv
+    edgelist: elliptic_txs_edgelist.csv
+
+preprocessing:
+  # Chronological split computed dynamically over sorted unique observed timesteps
+  # to avoid hardcoding dataset-specific timestep boundaries before inspection.
+  csv_chunksize: 20000
+  split_ratios:
+    train: 0.70
+    val: 0.15
+    test: 0.15
+  # Unknown labels are never coerced to licit; kept explicit as unknown / unlabeled.
+  unknown_label_values:
+    - unknown
+    - "3"
+    - "-1"
+    - unlabeled
+  illicit_label_values:
+    - "1"
+    - illicit
+    - fraud
+  licit_label_values:
+    - "2"
+    - licit
+    - legitimate
+
+provenance:
+  states:
+    - observed
+    - missing
+    - delayed
+    - unverified
+  missing_rates: [0.05, 0.10, 0.20, 0.40]
+  mechanisms:
+    - random
+    - temporal_delay
+    - selective_regional
+  default_active_mechanism: selective_regional
+  default_active_rate: 0.20
+
+group_analysis:
+  seed_prob_threshold: 0.70
+  min_group_size: 3
+  max_group_size: 60
+  max_suspicious_groups: 150
+  max_control_groups: 30
+  include_1hop_bridges: true
+
+models:
+  status: phase_4_gnn_models
+  random_seed: 42
+  gnn:
+    bidirectional_message_passing: true
+    max_epochs: 60
+    patience: 15
+    graphsage:
+      param_grid:
+        - {hidden_channels: 64, dropout: 0.30, lr: 0.005, weight_decay: 0.0005}
+        - {hidden_channels: 128, dropout: 0.40, lr: 0.003, weight_decay: 0.0005}
+    gat:
+      param_grid:
+        - {hidden_per_head: 16, heads: 4, dropout: 0.30, attn_dropout: 0.20, lr: 0.005, weight_decay: 0.0005}
+        - {hidden_per_head: 24, heads: 4, dropout: 0.40, attn_dropout: 0.20, lr: 0.003, weight_decay: 0.0005}
+  baselines:
+    logistic_regression:
+      c_grid: [0.05, 0.25, 1.0, 5.0]
+      max_iter: 1000
+    random_forest:
+      param_grid:
+        - {n_estimators: 150, max_depth: 12, min_samples_leaf: 3}
+        - {n_estimators: 250, max_depth: 18, min_samples_leaf: 2}
+        - {n_estimators: 300, max_depth: null, min_samples_leaf: 5}
+    xgboost:
+      param_grid:
+        - {n_estimators: 150, max_depth: 4, learning_rate: 0.08, subsample: 0.85, colsample_bytree: 0.85}
+        - {n_estimators: 250, max_depth: 6, learning_rate: 0.05, subsample: 0.85, colsample_bytree: 0.80}
+        - {n_estimators: 300, max_depth: 8, learning_rate: 0.05, subsample: 0.80, colsample_bytree: 0.75}
+
+reliability:
+  num_perturbations: 8
+  perturbation_drop_rate: 0.20
+  coverage_weight: 0.45
+  stability_weight: 0.40
+  structural_weight: 0.15
+  explanation_sample_size: 80
+  calibration_bins: 10
+  missing_rate_sweep: [0.05, 0.10, 0.20, 0.40]
+
+acquisition:
+  default_budget: 150.0
+  budgets_sweep: [50.0, 125.0, 250.0, 500.0]
+  max_candidates_pool: 6000
+  verification_pass_rate: 0.96
+  cost_weights:
+    delayed: 0.95
+    unverified: 1.20
+    missing: 2.50
+  utility_weights:
+    urgency: 0.35
+    coverage: 0.25
+    stability: 0.20
+    calibration: 0.10
+    group: 0.10
+  submodular_decay: 0.35
+
+graph_updates:
+  affected_hops: 1
+  recompute_enclosing_hops: 3
+  benchmark_graph_sizes: [10000, 50000, 203769]
+  benchmark_update_volumes: [1, 10, 50, 200]
+
+drift:
+  adwin_delta: 0.05
+  page_hinkley_delta: 0.01
+  page_hinkley_lambda: 0.25
+  periodic_retrain_interval: 4
+  sliding_window_steps: 12
+  cold_start_max_degree: 1
+
+investigations:
+  default_capacity: 100
+  capacities_sweep: [25, 50, 100, 250, 500]
+  weights:
+    base_risk: 0.50
+    evidenced_risk: 0.20
+    improvable_uncertainty: 0.20
+    group_context: 0.10
+
+
+
+
+
+
+

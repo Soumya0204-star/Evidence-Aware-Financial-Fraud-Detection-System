@@ -1,0 +1,165 @@
+{
+  "database_dialect": "postgresql",
+  "database_latency_ms": 8.96,
+  "persistence_counts_in_postgresql": {
+    "dataset_ingestion_runs": 0,
+    "acquisition_runs": 1,
+    "acquisition_events": 10,
+    "graph_update_runs": 0,
+    "graph_update_outcomes": 0,
+    "investigation_feedback": 1,
+    "background_jobs": 0,
+    "settings_audit_entries": 2
+  },
+  "read_endpoints": [
+    {
+      "endpoint": "GET /api/v1/health",
+      "runs": 5,
+      "min_ms": 14.14,
+      "mean_ms": 16.85,
+      "median_ms": 16.87,
+      "p95_ms": 18.94,
+      "max_ms": 18.94
+    },
+    {
+      "endpoint": "GET /api/v1/system/overview",
+      "runs": 5,
+      "min_ms": 14.47,
+      "mean_ms": 15.98,
+      "median_ms": 15.68,
+      "p95_ms": 18.49,
+      "max_ms": 18.49
+    },
+    {
+      "endpoint": "GET /api/v1/system/dashboard",
+      "runs": 5,
+      "min_ms": 431.56,
+      "mean_ms": 520.77,
+      "median_ms": 474.79,
+      "p95_ms": 622.39,
+      "max_ms": 622.39
+    },
+    {
+      "endpoint": "GET /api/v1/system/settings",
+      "runs": 5,
+      "min_ms": 13.02,
+      "mean_ms": 14.4,
+      "median_ms": 14.07,
+      "p95_ms": 16.69,
+      "max_ms": 16.69
+    },
+    {
+      "endpoint": "GET /api/v1/transactions?limit=25",
+      "runs": 5,
+      "min_ms": 1378.2,
+      "mean_ms": 1448.08,
+      "median_ms": 1418.14,
+      "p95_ms": 1610.5,
+      "max_ms": 1610.5
+    },
+    {
+      "endpoint": "GET /api/v1/transactions/215305/dossier",
+      "runs": 5,
+      "min_ms": 6985.52,
+      "mean_ms": 7407.82,
+      "median_ms": 7281.76,
+      "p95_ms": 7838.77,
+      "max_ms": 7838.77
+    },
+    {
+      "endpoint": "GET /api/v1/graph/neighborhood/215305",
+      "runs": 5,
+      "min_ms": 34.26,
+      "mean_ms": 40.04,
+      "median_ms": 40.8,
+      "p95_ms": 43.53,
+      "max_ms": 43.53
+    },
+    {
+      "endpoint": "POST /api/v1/predictions/transaction",
+      "runs": 5,
+      "min_ms": 5541.08,
+      "mean_ms": 5658.92,
+      "median_ms": 5634.21,
+      "p95_ms": 5880.3,
+      "max_ms": 5880.3
+    },
+    {
+      "endpoint": "GET /api/v1/groups?limit=25",
+      "runs": 5,
+      "min_ms": 35.63,
+      "mean_ms": 47.75,
+      "median_ms": 49.91,
+      "p95_ms": 57.23,
+      "max_ms": 57.23
+    },
+    {
+      "endpoint": "GET /api/v1/groups/SG-0940",
+      "runs": 5,
+      "min_ms": 30.9,
+      "mean_ms": 32.91,
+      "median_ms": 32.09,
+      "p95_ms": 35.16,
+      "max_ms": 35.16
+    },
+    {
+      "endpoint": "GET /api/v1/provenance/edges?limit=25",
+      "runs": 5,
+      "min_ms": 44.76,
+      "mean_ms": 52.84,
+      "median_ms": 51.16,
+      "p95_ms": 60.7,
+      "max_ms": 60.7
+    },
+    {
+      "endpoint": "GET /api/v1/reliability/transactions?limit=25",
+      "runs": 5,
+      "min_ms": 176.26,
+      "mean_ms": 238.35,
+      "median_ms": 275.02,
+      "p95_ms": 280.94,
+      "max_ms": 280.94
+    },
+    {
+      "endpoint": "GET /api/v1/acquisition/candidates?limit=25",
+      "runs": 5,
+      "min_ms": 54.69,
+      "mean_ms": 67.02,
+      "median_ms": 66.94,
+      "p95_ms": 78.93,
+      "max_ms": 78.93
+    },
+    {
+      "endpoint": "GET /api/v1/drift/cold-start?limit=25",
+      "runs": 5,
+      "min_ms": 161.62,
+      "mean_ms": 178.09,
+      "median_ms": 177.1,
+      "p95_ms": 190.24,
+      "max_ms": 190.24
+    },
+    {
+      "endpoint": "GET /api/v1/investigations/cases?limit=25",
+      "runs": 5,
+      "min_ms": 70.0,
+      "mean_ms": 81.55,
+      "median_ms": 79.35,
+      "p95_ms": 95.45,
+      "max_ms": 95.45
+    },
+    {
+      "endpoint": "GET /api/v1/investigations/cases/case_218397213",
+      "runs": 5,
+      "min_ms": 44.39,
+      "mean_ms": 46.69,
+      "median_ms": 46.84,
+      "p95_ms": 48.88,
+      "max_ms": 48.88
+    }
+  ],
+  "postgres_writes_ms": {
+    "PUT /api/v1/system/settings": 39.15,
+    "POST /api/v1/investigations/feedback": 68.19,
+    "POST /api/v1/acquisition/execute (budget=10)": 20369.93
+  }
+}

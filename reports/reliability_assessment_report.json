@@ -1,0 +1,5957 @@
+{
+  "generated_at": "2026-12-07T04:57:25.230343+00:00",
+  "model_key": "gat",
+  "display_name": "GAT",
+  "model_threshold": 0.8206,
+  "num_perturbations": 8,
+  "perturbation_drop_rate": 0.2,
+  "weights": {
+    "coverage": 0.45,
+    "stability": 0.4,
+    "structural_support": 0.15
+  },
+  "assumptions": [
+    "Alternative observations perturb G_obs only; hidden reference edges remain inaccessible.",
+    "Reliability score R measures evidential support and stability, never raw fraud probability p.",
+    "Observability metadata reflects Phase 6 simulated provenance states."
+  ],
+  "mathematical_definitions": {
+    "fraud_probability_p": "p_i = sigmoid(f_GNN(X, G_obs)_i). Measures model-estimated illicit risk ONLY; explicitly decoupled from evidence reliability.",
+    "evidence_coverage_C": "C_i = 0.70 * c1_i + 0.30 * c2_i, where c1_i = n_obs(i) / max(1, n_obs(i) + n_missing(i) + n_delayed(i) + n_unverified(i)) from public ledger slot states and c2_i is the mean c1 across observed 1-hop neighbors.",
+    "prediction_stability_S": "Across K controlled alternative observations G^(k) (edge-dropout perturbations of G_obs at rate delta), S_i = max(0, 1 - (2.0 * sigma_i + 0.50 * range_i + 0.35 * flip_rate_i)).",
+    "structural_support_V": "V_i = min(1.0, deg_obs(i) / 3.0), penalizing nodes forced into graph isolation by missing/unverified links where perturbation variance appears artificially zero.",
+    "composite_reliability_R": "R_i = clip(w_C * C_i + w_S * S_i + w_V * V_i, 0, 1), default weights (0.45, 0.40, 0.15). High p_i with low R_i cleanly separates uncertain alerts from well-evidenced fraud alerts.",
+    "calibration_metrics": "ECE = sum_b (|B_b| / N) * |acc(B_b) - conf(B_b)| over B uniform bins; Brier = (1/N) * sum_i (p_i - y_i)^2 on labeled test transactions.",
+    "explanation_stability_J": "Top-k neighbor Jaccard similarity J_k(i) = |TopK(G_obs) \u2229 TopK(G_alt)| / |TopK(G_obs) \u222a TopK(G_alt)| computed from GAT attention / SAGE gradient neighbor attributions."
+  },
+  "summary": {
+    "total_transactions": 203769,
+    "mean_fraud_probability": 0.3339,
+    "mean_reliability": 0.7841,
+    "mean_coverage": 0.8063,
+    "mean_stability": 0.8585,
+    "tier_counts": {
+      "high": 134971,
+      "medium": 46697,
+      "low": 22101
+    },
+    "quadrant_counts": {
+      "low_risk_high_reliability": 149954,
+      "high_risk_high_reliability": 28485,
+      "low_risk_low_reliability": 17678,
+      "high_risk_low_reliability": 7652
+    },
+    "dependent_on_incomplete_edges_count": 62052
+  },
+  "calibration": {
+    "overall": {
+      "sample_count": 6687,
+      "brier_score": 0.12859,
+      "ece": 0.17201,
+      "mce": 0.91066,
+      "positive_rate": 0.02527,
+      "mean_predicted_prob": 0.19728,
+      "bins": [
+        {
+          "bin_index": 0,
+          "bin_label": "0.0-0.1",
+          "bin_midpoint": 0.05,
+          "count": 4078,
+          "mean_predicted_prob": 0.0165,
+          "empirical_illicit_rate": 0.0108,
+          "calibration_gap": 0.0057
+        },
+        {
+          "bin_index": 1,
+          "bin_label": "0.1-0.2",
+          "bin_midpoint": 0.15,
+          "count": 560,
+          "mean_predicted_prob": 0.1448,
+          "empirical_illicit_rate": 0.0571,
+          "calibration_gap": 0.0876
+        },
+        {
+          "bin_index": 2,
+          "bin_label": "0.2-0.3",
+          "bin_midpoint": 0.25,
+          "count": 360,
+          "mean_predicted_prob": 0.246,
+          "empirical_illicit_rate": 0.0639,
+          "calibration_gap": 0.1821
+        },
+        {
+          "bin_index": 3,
+          "bin_label": "0.3-0.4",
+          "bin_midpoint": 0.35,
+          "count": 288,
+          "mean_predicted_prob": 0.3493,
+          "empirical_illicit_rate": 0.0451,
+          "calibration_gap": 0.3042
+        },
+        {
+          "bin_index": 4,
+          "bin_label": "0.4-0.5",
+          "bin_midpoint": 0.45,
+          "count": 249,
+          "mean_predicted_prob": 0.4516,
+          "empirical_illicit_rate": 0.0442,
+          "calibration_gap": 0.4074
+        },
+        {
+          "bin_index": 5,
+          "bin_label": "0.5-0.6",
+          "bin_midpoint": 0.55,
+          "count": 212,
+          "mean_predicted_prob": 0.5503,
+          "empirical_illicit_rate": 0.0566,
+          "calibration_gap": 0.4937
+        },
+        {
+          "bin_index": 6,
+          "bin_label": "0.6-0.7",
+          "bin_midpoint": 0.65,
+          "count": 215,
+          "mean_predicted_prob": 0.6481,
+          "empirical_illicit_rate": 0.0233,
+          "calibration_gap": 0.6249
+        },
+        {
+          "bin_index": 7,
+          "bin_label": "0.7-0.8",
+          "bin_midpoint": 0.75,
+          "count": 245,
+          "mean_predicted_prob": 0.746,
+          "empirical_illicit_rate": 0.0408,
+          "calibration_gap": 0.7052
+        },
+        {
+          "bin_index": 8,
+          "bin_label": "0.8-0.9",
+          "bin_midpoint": 0.85,
+          "count": 250,
+          "mean_predicted_prob": 0.852,
+          "empirical_illicit_rate": 0.044,
+          "calibration_gap": 0.808
+        },
+        {
+          "bin_index": 9,
+          "bin_label": "0.9-1.0",
+          "bin_midpoint": 0.95,
+          "count": 230,
+          "mean_predicted_prob": 0.9454,
+          "empirical_illicit_rate": 0.0348,
+          "calibration_gap": 0.9107
+        }
+      ]
+    },
+    "high_reliability": {
+      "sample_count": 4856,
+      "brier_score": 0.09465,
+      "ece": 0.12497,
+      "mce": 0.8874,
+      "positive_rate": 0.02327,
+      "mean_predicted_prob": 0.14824,
+      "bins": [
+        {
+          "bin_index": 0,
+          "bin_label": "0.0-0.1",
+          "bin_midpoint": 0.05,
+          "count": 3353,
+          "mean_predicted_prob": 0.016,
+          "empirical_illicit_rate": 0.0119,
+          "calibration_gap": 0.0041
+        },
+        {
+          "bin_index": 1,
+          "bin_label": "0.1-0.2",
+          "bin_midpoint": 0.15,
+          "count": 402,
+          "mean_predicted_prob": 0.1438,
+          "empirical_illicit_rate": 0.0498,
+          "calibration_gap": 0.0941
+        },
+        {
+          "bin_index": 2,
+          "bin_label": "0.2-0.3",
+          "bin_midpoint": 0.25,
+          "count": 220,
+          "mean_predicted_prob": 0.2449,
+          "empirical_illicit_rate": 0.0727,
+          "calibration_gap": 0.1721
+        },
+        {
+          "bin_index": 3,
+          "bin_label": "0.3-0.4",
+          "bin_midpoint": 0.35,
+          "count": 162,
+          "mean_predicted_prob": 0.3472,
+          "empirical_illicit_rate": 0.037,
+          "calibration_gap": 0.3101
+        },
+        {
+          "bin_index": 4,
+          "bin_label": "0.4-0.5",
+          "bin_midpoint": 0.45,
+          "count": 140,
+          "mean_predicted_prob": 0.4499,
+          "empirical_illicit_rate": 0.0571,
+          "calibration_gap": 0.3927
+        },
+        {
+          "bin_index": 5,
+          "bin_label": "0.5-0.6",
+          "bin_midpoint": 0.55,
+          "count": 104,
+          "mean_predicted_prob": 0.5536,
+          "empirical_illicit_rate": 0.0481,
+          "calibration_gap": 0.5055
+        },
+        {
+          "bin_index": 6,
+          "bin_label": "0.6-0.7",
+          "bin_midpoint": 0.65,
+          "count": 105,
+          "mean_predicted_prob": 0.646,
+          "empirical_illicit_rate": 0.019,
+          "calibration_gap": 0.627
+        },
+        {
+          "bin_index": 7,
+          "bin_label": "0.7-0.8",
+          "bin_midpoint": 0.75,
+          "count": 132,
+          "mean_predicted_prob": 0.7455,
+          "empirical_illicit_rate": 0.0455,
+          "calibration_gap": 0.7
+        },
+        {
+          "bin_index": 8,
+          "bin_label": "0.8-0.9",
+          "bin_midpoint": 0.85,
+          "count": 138,
+          "mean_predicted_prob": 0.8527,
+          "empirical_illicit_rate": 0.0362,
+          "calibration_gap": 0.8165
+        },
+        {
+          "bin_index": 9,
+          "bin_label": "0.9-1.0",
+          "bin_midpoint": 0.95,
+          "count": 100,
+          "mean_predicted_prob": 0.9374,
+          "empirical_illicit_rate": 0.05,
+          "calibration_gap": 0.8874
+        }
+      ]
+    },
+    "medium_reliability": {
+      "sample_count": 1112,
+      "brier_score": 0.22121,
+      "ece": 0.3214,
+      "mce": 0.94746,
+      "positive_rate": 0.02698,
+      "mean_predicted_prob": 0.34838,
+      "bins": [
+        {
+          "bin_index": 0,
+          "bin_label": "0.0-0.1",
+          "bin_midpoint": 0.05,
+          "count": 355,
+          "mean_predicted_prob": 0.0217,
+          "empirical_illicit_rate": 0.0056,
+          "calibration_gap": 0.016
+        },
+        {
+          "bin_index": 1,
+          "bin_label": "0.1-0.2",
+          "bin_midpoint": 0.15,
+          "count": 112,
+          "mean_predicted_prob": 0.1479,
+          "empirical_illicit_rate": 0.0536,
+          "calibration_gap": 0.0944
+        },
+        {
+          "bin_index": 2,
+          "bin_label": "0.2-0.3",
+          "bin_midpoint": 0.25,
+          "count": 105,
+          "mean_predicted_prob": 0.2494,
+          "empirical_illicit_rate": 0.0381,
+          "calibration_gap": 0.2114
+        },
+        {
+          "bin_index": 3,
+          "bin_label": "0.3-0.4",
+          "bin_midpoint": 0.35,
+          "count": 93,
+          "mean_predicted_prob": 0.3538,
+          "empirical_illicit_rate": 0.0645,
+          "calibration_gap": 0.2893
+        },
+        {
+          "bin_index": 4,
+          "bin_label": "0.4-0.5",
+          "bin_midpoint": 0.45,
+          "count": 79,
+          "mean_predicted_prob": 0.4528,
+          "empirical_illicit_rate": 0.0127,
+          "calibration_gap": 0.4401
+        },
+        {
+          "bin_index": 5,
+          "bin_label": "0.5-0.6",
+          "bin_midpoint": 0.55,
+          "count": 76,
+          "mean_predicted_prob": 0.5455,
+          "empirical_illicit_rate": 0.0526,
+          "calibration_gap": 0.4929
+        },
+        {
+          "bin_index": 6,
+          "bin_label": "0.6-0.7",
+          "bin_midpoint": 0.65,
+          "count": 92,
+          "mean_predicted_prob": 0.6498,
+          "empirical_illicit_rate": 0.0217,
+          "calibration_gap": 0.628
+        },
+        {
+          "bin_index": 7,
+          "bin_label": "0.7-0.8",
+          "bin_midpoint": 0.75,
+          "count": 77,
+          "mean_predicted_prob": 0.7457,
+          "empirical_illicit_rate": 0.013,
+          "calibration_gap": 0.7327
+        },
+        {
+          "bin_index": 8,
+          "bin_label": "0.8-0.9",
+          "bin_midpoint": 0.85,
+          "count": 73,
+          "mean_predicted_prob": 0.8526,
+          "empirical_illicit_rate": 0.0548,
+          "calibration_gap": 0.7978
+        },
+        {
+          "bin_index": 9,
+          "bin_label": "0.9-1.0",
+          "bin_midpoint": 0.95,
+          "count": 50,
+          "mean_predicted_prob": 0.9475,
+          "empirical_illicit_rate": 0.0,
+          "calibration_gap": 0.9475
+        }
+      ]
+    },
+    "low_reliability": {
+      "sample_count": 719,
+      "brier_score": 0.21456,
+      "ece": 0.25868,
+      "mce": 0.91673,
+      "positive_rate": 0.03616,
+      "mean_predicted_prob": 0.29484,
+      "bins": [
+        {
+          "bin_index": 0,
+          "bin_label": "0.0-0.1",
+          "bin_midpoint": 0.05,
+          "count": 370,
+          "mean_predicted_prob": 0.016,
+          "empirical_illicit_rate": 0.0054,
+          "calibration_gap": 0.0106
+        },
+        {
+          "bin_index": 1,
+          "bin_label": "0.1-0.2",
+          "bin_midpoint": 0.15,
+          "count": 46,
+          "mean_predicted_prob": 0.1451,
+          "empirical_illicit_rate": 0.1304,
+          "calibration_gap": 0.0147
+        },
+        {
+          "bin_index": 2,
+          "bin_label": "0.2-0.3",
+          "bin_midpoint": 0.25,
+          "count": 35,
+          "mean_predicted_prob": 0.2424,
+          "empirical_illicit_rate": 0.0857,
+          "calibration_gap": 0.1567
+        },
+        {
+          "bin_index": 3,
+          "bin_label": "0.3-0.4",
+          "bin_midpoint": 0.35,
+          "count": 33,
+          "mean_predicted_prob": 0.3473,
+          "empirical_illicit_rate": 0.0303,
+          "calibration_gap": 0.317
+        },
+        {
+          "bin_index": 4,
+          "bin_label": "0.4-0.5",
+          "bin_midpoint": 0.45,
+          "count": 30,
+          "mean_predicted_prob": 0.4564,
+          "empirical_illicit_rate": 0.0667,
+          "calibration_gap": 0.3897
+        },
+        {
+          "bin_index": 5,
+          "bin_label": "0.5-0.6",
+          "bin_midpoint": 0.55,
+          "count": 32,
+          "mean_predicted_prob": 0.5512,
+          "empirical_illicit_rate": 0.0938,
+          "calibration_gap": 0.4574
+        },
+        {
+          "bin_index": 6,
+          "bin_label": "0.6-0.7",
+          "bin_midpoint": 0.65,
+          "count": 18,
+          "mean_predicted_prob": 0.6521,
+          "empirical_illicit_rate": 0.0556,
+          "calibration_gap": 0.5966
+        },
+        {
+          "bin_index": 7,
+          "bin_label": "0.7-0.8",
+          "bin_midpoint": 0.75,
+          "count": 36,
+          "mean_predicted_prob": 0.7485,
+          "empirical_illicit_rate": 0.0833,
+          "calibration_gap": 0.6652
+        },
+        {
+          "bin_index": 8,
+          "bin_label": "0.8-0.9",
+          "bin_midpoint": 0.85,
+          "count": 39,
+          "mean_predicted_prob": 0.8482,
+          "empirical_illicit_rate": 0.0513,
+          "calibration_gap": 0.7969
+        },
+        {
+          "bin_index": 9,
+          "bin_label": "0.9-1.0",
+          "bin_midpoint": 0.95,
+          "count": 80,
+          "mean_predicted_prob": 0.9542,
+          "empirical_illicit_rate": 0.0375,
+          "calibration_gap": 0.9167
+        }
+      ]
+    }
+  },
+  "tier_label_validation": {
+    "high_reliability": {
+      "count": 4856,
+      "illicit_count": 113,
+      "pr_auc": 0.0553,
+      "f1": 0.0429,
+      "error_rate": 0.06425,
+      "brier_score": 0.09465,
+      "ece": 0.12497,
+      "mean_reliability": 0.8819
+    },
+    "medium_reliability": {
+      "count": 1112,
+      "illicit_count": 30,
+      "pr_auc": 0.0314,
+      "f1": 0.0567,
+      "error_rate": 0.1196,
+      "brier_score": 0.22121,
+      "ece": 0.3214,
+      "mean_reliability": 0.6808
+    },
+    "low_reliability": {
+      "count": 719,
+      "illicit_count": 26,
+      "pr_auc": 0.0556,
+      "f1": 0.0584,
+      "error_rate": 0.17942,
+      "brier_score": 0.21456,
+      "ece": 0.25868,
+      "mean_reliability": 0.4028
+    }
+  },
+  "explanation_stability": {
+    "sampled_nodes": 80,
+    "mean_top3_jaccard": 0.8354,
+    "by_tier": {
+      "high": {
+        "count": 28,
+        "mean_top3_jaccard": 0.873
+      },
+      "medium": {
+        "count": 26,
+        "mean_top3_jaccard": 0.8226
+      },
+      "low": {
+        "count": 26,
+        "mean_top3_jaccard": 0.8077
+      }
+    },
+    "note": "Measures overlap of top-3 neighborhood explanations between G_obs and perturbed alternative observations; higher Jaccard indicates more stable graph explanations."
+  },
+  "missingness_comparison": [
+    {
+      "missing_rate": 0.05,
+      "missing_pct": 5,
+      "observed_edges": 222637,
+      "mean_reliability": 0.8653,
+      "mean_coverage": 0.9505,
+      "mean_stability": 0.8712,
+      "low_reliability_share_pct": 2.38,
+      "incomplete_dependent_share_pct": 8.68,
+      "brier_score": 0.11743,
+      "ece": 0.16009
+    },
+    {
+      "missing_rate": 0.1,
+      "missing_pct": 10,
+      "observed_edges": 210919,
+      "mean_reliability": 0.8407,
+      "mean_coverage": 0.9009,
+      "mean_stability": 0.876,
+      "low_reliability_share_pct": 4.85,
+      "incomplete_dependent_share_pct": 16.85,
+      "brier_score": 0.12142,
+      "ece": 0.165
+    },
+    {
+      "missing_rate": 0.2,
+      "missing_pct": 20,
+      "observed_edges": 187484,
+      "mean_reliability": 0.7908,
+      "mean_coverage": 0.8011,
+      "mean_stability": 0.8849,
+      "low_reliability_share_pct": 10.39,
+      "incomplete_dependent_share_pct": 32.2,
+      "brier_score": 0.12718,
+      "ece": 0.17173
+    },
+    {
+      "missing_rate": 0.4,
+      "missing_pct": 40,
+      "observed_edges": 140613,
+      "mean_reliability": 0.6905,
+      "mean_coverage": 0.5987,
+      "mean_stability": 0.9059,
+      "low_reliability_share_pct": 24.43,
+      "incomplete_dependent_share_pct": 58.64,
+      "brier_score": 0.14344,
+      "ece": 0.18734
+    }
+  ],
+  "scatter_sample": [
+    {
+      "tx_id": 1582516,
+      "fraud_probability": 0.9577440023422241,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 2278621,
+      "fraud_probability": 0.9094709753990173,
+      "evidence_reliability_score": 0.921905,
+      "coverage_score": 1.0,
+      "stability_score": 0.929763,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 2367672,
+      "fraud_probability": 0.8216339945793152,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 2714004,
+      "fraud_probability": 0.9692929983139038,
+      "evidence_reliability_score": 0.916165,
+      "coverage_score": 0.925,
+      "stability_score": 0.999788,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 2714068,
+      "fraud_probability": 0.9691029787063599,
+      "evidence_reliability_score": 0.742422,
+      "coverage_score": 0.65,
+      "stability_score": 0.999805,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 2715111,
+      "fraud_probability": 0.9695159792900085,
+      "evidence_reliability_score": 0.916233,
+      "coverage_score": 0.925,
+      "stability_score": 0.999957,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 2716219,
+      "fraud_probability": 0.9125959873199463,
+      "evidence_reliability_score": 0.7425,
+      "coverage_score": 0.65,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 2787428,
+      "fraud_probability": 0.9641950130462646,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "licit"
+    },
+    {
+      "tx_id": 2819887,
+      "fraud_probability": 0.822206974029541,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 2823289,
+      "fraud_probability": 0.9279090166091919,
+      "evidence_reliability_score": 0.9,
+      "coverage_score": 1.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 2919964,
+      "fraud_probability": 0.8332840204238892,
+      "evidence_reliability_score": 0.848156,
+      "coverage_score": 1.0,
+      "stability_score": 0.87039,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 3114489,
+      "fraud_probability": 0.9473850131034851,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "licit"
+    },
+    {
+      "tx_id": 3304395,
+      "fraud_probability": 0.8379999995231628,
+      "evidence_reliability_score": 0.855433,
+      "coverage_score": 1.0,
+      "stability_score": 0.888583,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 3305212,
+      "fraud_probability": 0.8286169767379761,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 3762140,
+      "fraud_probability": 0.8573009967803955,
+      "evidence_reliability_score": 0.874731,
+      "coverage_score": 1.0,
+      "stability_score": 0.936827,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "licit"
+    },
+    {
+      "tx_id": 3880946,
+      "fraud_probability": 0.9651939868927002,
+      "evidence_reliability_score": 0.875391,
+      "coverage_score": 1.0,
+      "stability_score": 0.938478,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 3893334,
+      "fraud_probability": 0.8736019730567932,
+      "evidence_reliability_score": 0.787132,
+      "coverage_score": 1.0,
+      "stability_score": 0.71783,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 3907826,
+      "fraud_probability": 0.9508640170097351,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 3909928,
+      "fraud_probability": 0.8761460185050964,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 4599237,
+      "fraud_probability": 0.9082310199737549,
+      "evidence_reliability_score": 0.832629,
+      "coverage_score": 0.9,
+      "stability_score": 0.944072,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 5164319,
+      "fraud_probability": 0.8434460163116455,
+      "evidence_reliability_score": 0.940215,
+      "coverage_score": 1.0,
+      "stability_score": 0.975538,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 5171296,
+      "fraud_probability": 0.841575026512146,
+      "evidence_reliability_score": 0.724315,
+      "coverage_score": 0.65,
+      "stability_score": 0.954537,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 5263760,
+      "fraud_probability": 0.8455190062522888,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 5392905,
+      "fraud_probability": 0.8634999990463257,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 5760273,
+      "fraud_probability": 0.8939589858055115,
+      "evidence_reliability_score": 0.658329,
+      "coverage_score": 0.5,
+      "stability_score": 0.958321,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 6170350,
+      "fraud_probability": 0.8504080176353455,
+      "evidence_reliability_score": 0.883795,
+      "coverage_score": 1.0,
+      "stability_score": 0.834488,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 6173643,
+      "fraud_probability": 0.8746860027313232,
+      "evidence_reliability_score": 0.664729,
+      "coverage_score": 0.5,
+      "stability_score": 0.974324,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 6424877,
+      "fraud_probability": 0.8808010220527649,
+      "evidence_reliability_score": 0.728924,
+      "coverage_score": 0.65,
+      "stability_score": 0.966061,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 7196549,
+      "fraud_probability": 0.8643720149993896,
+      "evidence_reliability_score": 0.808199,
+      "coverage_score": 0.95,
+      "stability_score": 0.701747,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 7432551,
+      "fraud_probability": 0.9216979742050171,
+      "evidence_reliability_score": 0.899274,
+      "coverage_score": 1.0,
+      "stability_score": 0.998186,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 13953965,
+      "fraud_probability": 0.9462329745292664,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 14090184,
+      "fraud_probability": 0.9832149744033813,
+      "evidence_reliability_score": 0.828286,
+      "coverage_score": 0.85,
+      "stability_score": 0.989466,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 14178872,
+      "fraud_probability": 0.9863219857215881,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 14351284,
+      "fraud_probability": 0.8992170095443726,
+      "evidence_reliability_score": 0.706297,
+      "coverage_score": 0.65,
+      "stability_score": 0.909492,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 16843895,
+      "fraud_probability": 0.9755809903144836,
+      "evidence_reliability_score": 0.89099,
+      "coverage_score": 1.0,
+      "stability_score": 0.977476,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 17684649,
+      "fraud_probability": 0.9258220195770264,
+      "evidence_reliability_score": 0.870982,
+      "coverage_score": 1.0,
+      "stability_score": 0.927454,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 17863556,
+      "fraud_probability": 0.9903600215911865,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 20306273,
+      "fraud_probability": 0.9101079702377319,
+      "evidence_reliability_score": 0.921605,
+      "coverage_score": 1.0,
+      "stability_score": 0.929013,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 22395447,
+      "fraud_probability": 0.8766469955444336,
+      "evidence_reliability_score": 0.892916,
+      "coverage_score": 1.0,
+      "stability_score": 0.982291,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 22772202,
+      "fraud_probability": 0.9874680042266846,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 22772203,
+      "fraud_probability": 0.9329149723052979,
+      "evidence_reliability_score": 0.906486,
+      "coverage_score": 0.95,
+      "stability_score": 0.947465,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 22873295,
+      "fraud_probability": 0.853646993637085,
+      "evidence_reliability_score": 0.855525,
+      "coverage_score": 1.0,
+      "stability_score": 0.763812,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 26524553,
+      "fraud_probability": 0.8679819703102112,
+      "evidence_reliability_score": 0.687042,
+      "coverage_score": 0.65,
+      "stability_score": 0.861354,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 27420011,
+      "fraud_probability": 0.9533079862594604,
+      "evidence_reliability_score": 0.726728,
+      "coverage_score": 0.65,
+      "stability_score": 0.960569,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 27553029,
+      "fraud_probability": 0.9095720052719116,
+      "evidence_reliability_score": 0.674804,
+      "coverage_score": 0.5,
+      "stability_score": 0.999509,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "licit"
+    },
+    {
+      "tx_id": 27832155,
+      "fraud_probability": 0.889723002910614,
+      "evidence_reliability_score": 0.738985,
+      "coverage_score": 0.65,
+      "stability_score": 0.991213,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 28023242,
+      "fraud_probability": 0.8379160165786743,
+      "evidence_reliability_score": 0.830378,
+      "coverage_score": 0.85,
+      "stability_score": 0.994696,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 28168777,
+      "fraud_probability": 0.9771559834480286,
+      "evidence_reliability_score": 0.690111,
+      "coverage_score": 0.55,
+      "stability_score": 0.981527,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 28264374,
+      "fraud_probability": 0.8861290216445923,
+      "evidence_reliability_score": 0.868896,
+      "coverage_score": 1.0,
+      "stability_score": 0.92224,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 28406373,
+      "fraud_probability": 0.9147710204124451,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 28780347,
+      "fraud_probability": 0.9371259808540344,
+      "evidence_reliability_score": 0.737549,
+      "coverage_score": 0.65,
+      "stability_score": 0.987623,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 31313141,
+      "fraud_probability": 0.928708016872406,
+      "evidence_reliability_score": 0.867994,
+      "coverage_score": 1.0,
+      "stability_score": 0.919984,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 31951523,
+      "fraud_probability": 0.8398290276527405,
+      "evidence_reliability_score": 0.901189,
+      "coverage_score": 0.925,
+      "stability_score": 0.962348,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 32842027,
+      "fraud_probability": 0.9145370125770569,
+      "evidence_reliability_score": 0.669803,
+      "coverage_score": 0.5,
+      "stability_score": 0.987007,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 32877982,
+      "fraud_probability": 0.8929679989814758,
+      "evidence_reliability_score": 0.869932,
+      "coverage_score": 1.0,
+      "stability_score": 0.799829,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 33053378,
+      "fraud_probability": 0.9297829866409302,
+      "evidence_reliability_score": 0.880949,
+      "coverage_score": 1.0,
+      "stability_score": 0.952372,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 33746092,
+      "fraud_probability": 0.9797340035438538,
+      "evidence_reliability_score": 0.821679,
+      "coverage_score": 0.85,
+      "stability_score": 0.972949,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 34101169,
+      "fraud_probability": 0.8929740190505981,
+      "evidence_reliability_score": 0.873019,
+      "coverage_score": 1.0,
+      "stability_score": 0.932546,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 34855135,
+      "fraud_probability": 0.9090160131454468,
+      "evidence_reliability_score": 0.670955,
+      "coverage_score": 0.575,
+      "stability_score": 0.905513,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 35125414,
+      "fraud_probability": 0.9340389966964722,
+      "evidence_reliability_score": 0.832246,
+      "coverage_score": 0.85,
+      "stability_score": 0.999365,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 35665320,
+      "fraud_probability": 0.9663529992103577,
+      "evidence_reliability_score": 0.894168,
+      "coverage_score": 1.0,
+      "stability_score": 0.98542,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 36412430,
+      "fraud_probability": 0.9640979766845703,
+      "evidence_reliability_score": 0.738967,
+      "coverage_score": 0.65,
+      "stability_score": 0.991168,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 37231292,
+      "fraud_probability": 0.8909710049629211,
+      "evidence_reliability_score": 0.775355,
+      "coverage_score": 0.95,
+      "stability_score": 0.619639,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 37232710,
+      "fraud_probability": 0.9621620178222656,
+      "evidence_reliability_score": 0.882261,
+      "coverage_score": 1.0,
+      "stability_score": 0.955653,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 37786467,
+      "fraud_probability": 0.9536600112915039,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 39313952,
+      "fraud_probability": 0.9042260050773621,
+      "evidence_reliability_score": 0.869829,
+      "coverage_score": 1.0,
+      "stability_score": 0.924574,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 39328972,
+      "fraud_probability": 0.8211140036582947,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 48326265,
+      "fraud_probability": 0.8978549838066101,
+      "evidence_reliability_score": 0.880312,
+      "coverage_score": 1.0,
+      "stability_score": 0.950779,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 49493537,
+      "fraud_probability": 0.847478985786438,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 50766511,
+      "fraud_probability": 0.8243190050125122,
+      "evidence_reliability_score": 0.626208,
+      "coverage_score": 0.55,
+      "stability_score": 0.82177,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 54732616,
+      "fraud_probability": 0.9822779893875122,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 54867323,
+      "fraud_probability": 0.9054369926452637,
+      "evidence_reliability_score": 0.7395,
+      "coverage_score": 0.65,
+      "stability_score": 0.992499,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 54916228,
+      "fraud_probability": 0.9190580248832703,
+      "evidence_reliability_score": 0.895463,
+      "coverage_score": 0.925,
+      "stability_score": 0.948032,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 57399959,
+      "fraud_probability": 0.9281389713287354,
+      "evidence_reliability_score": 0.737055,
+      "coverage_score": 0.65,
+      "stability_score": 0.986387,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 59127450,
+      "fraud_probability": 0.8390780091285706,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 63186078,
+      "fraud_probability": 0.9017289876937866,
+      "evidence_reliability_score": 0.711578,
+      "coverage_score": 0.65,
+      "stability_score": 0.922696,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 69013842,
+      "fraud_probability": 0.989425003528595,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 70013496,
+      "fraud_probability": 0.9242939949035645,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 70013506,
+      "fraud_probability": 0.9101099967956543,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 72694162,
+      "fraud_probability": 0.8208799958229065,
+      "evidence_reliability_score": 0.705181,
+      "coverage_score": 0.65,
+      "stability_score": 0.906702,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 73738963,
+      "fraud_probability": 0.8279299736022949,
+      "evidence_reliability_score": 0.832318,
+      "coverage_score": 0.925,
+      "stability_score": 0.79017,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 75597407,
+      "fraud_probability": 0.8493850231170654,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 75597414,
+      "fraud_probability": 0.8419489860534668,
+      "evidence_reliability_score": 0.850229,
+      "coverage_score": 0.95,
+      "stability_score": 0.806823,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 75597418,
+      "fraud_probability": 0.8458840250968933,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 75597531,
+      "fraud_probability": 0.8498809933662415,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 75598038,
+      "fraud_probability": 0.8449000120162964,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 75598057,
+      "fraud_probability": 0.8952770233154297,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 75598645,
+      "fraud_probability": 0.8423159718513489,
+      "evidence_reliability_score": 0.742048,
+      "coverage_score": 0.65,
+      "stability_score": 0.998871,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 75600731,
+      "fraud_probability": 0.8894140124320984,
+      "evidence_reliability_score": 0.807437,
+      "coverage_score": 0.691667,
+      "stability_score": 0.990468,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 75600862,
+      "fraud_probability": 0.8769829869270325,
+      "evidence_reliability_score": 0.804561,
+      "coverage_score": 0.9,
+      "stability_score": 0.873902,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 75600868,
+      "fraud_probability": 0.8933190107345581,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 75601028,
+      "fraud_probability": 0.8957880139350891,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 75603986,
+      "fraud_probability": 0.9889490008354187,
+      "evidence_reliability_score": 0.898978,
+      "coverage_score": 1.0,
+      "stability_score": 0.997445,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 75604009,
+      "fraud_probability": 0.8358110189437866,
+      "evidence_reliability_score": 0.653917,
+      "coverage_score": 0.55,
+      "stability_score": 0.891041,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 75604014,
+      "fraud_probability": 0.8722320199012756,
+      "evidence_reliability_score": 0.707294,
+      "coverage_score": 0.65,
+      "stability_score": 0.911985,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 75604031,
+      "fraud_probability": 0.871957004070282,
+      "evidence_reliability_score": 0.695448,
+      "coverage_score": 0.55,
+      "stability_score": 0.99487,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 75604039,
+      "fraud_probability": 0.9890459775924683,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 75604332,
+      "fraud_probability": 0.8946800231933594,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 75604335,
+      "fraud_probability": 0.850471019744873,
+      "evidence_reliability_score": 0.718339,
+      "coverage_score": 0.65,
+      "stability_score": 0.939597,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 75604388,
+      "fraud_probability": 0.8979949951171875,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 75604435,
+      "fraud_probability": 0.842976987361908,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 75604437,
+      "fraud_probability": 0.9528300166130066,
+      "evidence_reliability_score": 0.828589,
+      "coverage_score": 0.85,
+      "stability_score": 0.990223,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 75604630,
+      "fraud_probability": 0.8975980281829834,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 75604984,
+      "fraud_probability": 0.847648024559021,
+      "evidence_reliability_score": 0.72048,
+      "coverage_score": 0.65,
+      "stability_score": 0.94495,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 75604985,
+      "fraud_probability": 0.8942210078239441,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 75605130,
+      "fraud_probability": 0.9619770050048828,
+      "evidence_reliability_score": 0.734792,
+      "coverage_score": 0.65,
+      "stability_score": 0.980729,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 75607024,
+      "fraud_probability": 0.8993440270423889,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 75607042,
+      "fraud_probability": 0.8595560193061829,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 75696726,
+      "fraud_probability": 0.8675140142440796,
+      "evidence_reliability_score": 0.890032,
+      "coverage_score": 1.0,
+      "stability_score": 0.975079,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 76864766,
+      "fraud_probability": 0.8937960267066956,
+      "evidence_reliability_score": 0.899523,
+      "coverage_score": 0.95,
+      "stability_score": 0.930059,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 76865970,
+      "fraud_probability": 0.9020789861679077,
+      "evidence_reliability_score": 0.670196,
+      "coverage_score": 0.5,
+      "stability_score": 0.987991,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 76865982,
+      "fraud_probability": 0.9157909750938416,
+      "evidence_reliability_score": 0.736944,
+      "coverage_score": 0.65,
+      "stability_score": 0.98611,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 76865995,
+      "fraud_probability": 0.9893490076065063,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 76866745,
+      "fraud_probability": 0.9065629839897156,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 76867009,
+      "fraud_probability": 0.8922510147094727,
+      "evidence_reliability_score": 0.740325,
+      "coverage_score": 0.65,
+      "stability_score": 0.994562,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 76867054,
+      "fraud_probability": 0.8249620199203491,
+      "evidence_reliability_score": 0.736908,
+      "coverage_score": 0.85,
+      "stability_score": 0.76102,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 76867055,
+      "fraud_probability": 0.9135919809341431,
+      "evidence_reliability_score": 0.737059,
+      "coverage_score": 0.65,
+      "stability_score": 0.986397,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 76867069,
+      "fraud_probability": 0.9039139747619629,
+      "evidence_reliability_score": 0.65549,
+      "coverage_score": 0.5,
+      "stability_score": 0.951225,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 76867073,
+      "fraud_probability": 0.8345490097999573,
+      "evidence_reliability_score": 0.689916,
+      "coverage_score": 0.65,
+      "stability_score": 0.86854,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 77689165,
+      "fraud_probability": 0.8488360047340393,
+      "evidence_reliability_score": 0.660263,
+      "coverage_score": 0.55,
+      "stability_score": 0.906908,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 77940580,
+      "fraud_probability": 0.8209789991378784,
+      "evidence_reliability_score": 0.797126,
+      "coverage_score": 0.875,
+      "stability_score": 0.758441,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 79480955,
+      "fraud_probability": 0.947035014629364,
+      "evidence_reliability_score": 0.818862,
+      "coverage_score": 1.0,
+      "stability_score": 0.672154,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 79658821,
+      "fraud_probability": 0.9457889795303345,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 80044768,
+      "fraud_probability": 0.9141049981117249,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 80045043,
+      "fraud_probability": 0.8785549998283386,
+      "evidence_reliability_score": 0.662492,
+      "coverage_score": 0.5,
+      "stability_score": 0.968731,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 80045328,
+      "fraud_probability": 0.8261619806289673,
+      "evidence_reliability_score": 0.7425,
+      "coverage_score": 0.65,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 80045333,
+      "fraud_probability": 0.9143919944763184,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 80045343,
+      "fraud_probability": 0.9295759797096252,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 80045362,
+      "fraud_probability": 0.9108620285987854,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 80479288,
+      "fraud_probability": 0.9285489916801453,
+      "evidence_reliability_score": 0.805995,
+      "coverage_score": 0.9,
+      "stability_score": 0.877489,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 81167039,
+      "fraud_probability": 0.8213220238685608,
+      "evidence_reliability_score": 0.866947,
+      "coverage_score": 0.95,
+      "stability_score": 0.848619,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 81421232,
+      "fraud_probability": 0.8879560232162476,
+      "evidence_reliability_score": 0.73688,
+      "coverage_score": 1.0,
+      "stability_score": 0.4672,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 82591243,
+      "fraud_probability": 0.9219250082969666,
+      "evidence_reliability_score": 0.886821,
+      "coverage_score": 1.0,
+      "stability_score": 0.967053,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 82919499,
+      "fraud_probability": 0.9598940014839172,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 82927541,
+      "fraud_probability": 0.8981299996376038,
+      "evidence_reliability_score": 0.889429,
+      "coverage_score": 0.925,
+      "stability_score": 0.932948,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 86186457,
+      "fraud_probability": 0.8860599994659424,
+      "evidence_reliability_score": 0.871357,
+      "coverage_score": 1.0,
+      "stability_score": 0.803392,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 86303657,
+      "fraud_probability": 0.8411089777946472,
+      "evidence_reliability_score": 0.83009,
+      "coverage_score": 0.9,
+      "stability_score": 0.812725,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 86475481,
+      "fraud_probability": 0.9144859910011292,
+      "evidence_reliability_score": 0.889878,
+      "coverage_score": 1.0,
+      "stability_score": 0.974694,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 86977694,
+      "fraud_probability": 0.9335479736328125,
+      "evidence_reliability_score": 0.737719,
+      "coverage_score": 0.65,
+      "stability_score": 0.988048,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 87395840,
+      "fraud_probability": 0.822422981262207,
+      "evidence_reliability_score": 0.760948,
+      "coverage_score": 0.925,
+      "stability_score": 0.611744,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 87443435,
+      "fraud_probability": 0.961974024772644,
+      "evidence_reliability_score": 0.896993,
+      "coverage_score": 1.0,
+      "stability_score": 0.992482,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 87460662,
+      "fraud_probability": 0.8423939943313599,
+      "evidence_reliability_score": 0.869241,
+      "coverage_score": 1.0,
+      "stability_score": 0.798102,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 87823643,
+      "fraud_probability": 0.8645930290222168,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 87823652,
+      "fraud_probability": 0.8879489898681641,
+      "evidence_reliability_score": 0.665414,
+      "coverage_score": 0.5,
+      "stability_score": 0.976035,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 87823693,
+      "fraud_probability": 0.8322139978408813,
+      "evidence_reliability_score": 0.797463,
+      "coverage_score": 0.85,
+      "stability_score": 0.912407,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 87823694,
+      "fraud_probability": 0.8841469883918762,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 87823710,
+      "fraud_probability": 0.9038280248641968,
+      "evidence_reliability_score": 0.894411,
+      "coverage_score": 1.0,
+      "stability_score": 0.986028,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 87823731,
+      "fraud_probability": 0.9092239737510681,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 87823754,
+      "fraud_probability": 0.8779109716415405,
+      "evidence_reliability_score": 0.871656,
+      "coverage_score": 0.925,
+      "stability_score": 0.888516,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 87823763,
+      "fraud_probability": 0.9136239886283875,
+      "evidence_reliability_score": 0.936869,
+      "coverage_score": 1.0,
+      "stability_score": 0.967172,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 87889637,
+      "fraud_probability": 0.9764590263366699,
+      "evidence_reliability_score": 0.827003,
+      "coverage_score": 0.85,
+      "stability_score": 0.986256,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 87889652,
+      "fraud_probability": 0.9855470061302185,
+      "evidence_reliability_score": 0.83027,
+      "coverage_score": 0.85,
+      "stability_score": 0.994425,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 89443129,
+      "fraud_probability": 0.9065709710121155,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 93242130,
+      "fraud_probability": 0.9227010011672974,
+      "evidence_reliability_score": 0.91564,
+      "coverage_score": 0.925,
+      "stability_score": 0.998474,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 93959970,
+      "fraud_probability": 0.9145740270614624,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 96876090,
+      "fraud_probability": 0.9192529916763306,
+      "evidence_reliability_score": 0.72546,
+      "coverage_score": 0.65,
+      "stability_score": 0.9574,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 103994673,
+      "fraud_probability": 0.8270800113677979,
+      "evidence_reliability_score": 0.906376,
+      "coverage_score": 0.95,
+      "stability_score": 0.947191,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 110252792,
+      "fraud_probability": 0.8289890289306641,
+      "evidence_reliability_score": 0.807106,
+      "coverage_score": 1.0,
+      "stability_score": 0.767766,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 111955207,
+      "fraud_probability": 0.9674109816551208,
+      "evidence_reliability_score": 0.89699,
+      "coverage_score": 1.0,
+      "stability_score": 0.992475,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 114997641,
+      "fraud_probability": 0.8517990112304688,
+      "evidence_reliability_score": 0.686239,
+      "coverage_score": 0.65,
+      "stability_score": 0.859348,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 206245079,
+      "fraud_probability": 0.9588649868965149,
+      "evidence_reliability_score": 0.894526,
+      "coverage_score": 1.0,
+      "stability_score": 0.986314,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 218177683,
+      "fraud_probability": 0.8892830014228821,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230325532,
+      "fraud_probability": 0.9251350164413452,
+      "evidence_reliability_score": 0.871334,
+      "coverage_score": 1.0,
+      "stability_score": 0.928334,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230331964,
+      "fraud_probability": 0.8508999943733215,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230334382,
+      "fraud_probability": 0.937936007976532,
+      "evidence_reliability_score": 0.895323,
+      "coverage_score": 1.0,
+      "stability_score": 0.988307,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230335023,
+      "fraud_probability": 0.8809509873390198,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230336176,
+      "fraud_probability": 0.8371059894561768,
+      "evidence_reliability_score": 0.91862,
+      "coverage_score": 1.0,
+      "stability_score": 0.921549,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230336232,
+      "fraud_probability": 0.8819419741630554,
+      "evidence_reliability_score": 0.895773,
+      "coverage_score": 1.0,
+      "stability_score": 0.989433,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230336254,
+      "fraud_probability": 0.9496229887008667,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230336262,
+      "fraud_probability": 0.9326990246772766,
+      "evidence_reliability_score": 0.922619,
+      "coverage_score": 0.95,
+      "stability_score": 0.987797,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230337851,
+      "fraud_probability": 0.9910640120506287,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230347375,
+      "fraud_probability": 0.9567720293998718,
+      "evidence_reliability_score": 0.642166,
+      "coverage_score": 0.5,
+      "stability_score": 0.917916,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230349412,
+      "fraud_probability": 0.8538280129432678,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230351417,
+      "fraud_probability": 0.9806579947471619,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230403093,
+      "fraud_probability": 0.9038069844245911,
+      "evidence_reliability_score": 0.816791,
+      "coverage_score": 0.938144,
+      "stability_score": 0.861565,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230403143,
+      "fraud_probability": 0.9570419788360596,
+      "evidence_reliability_score": 0.849728,
+      "coverage_score": 0.938144,
+      "stability_score": 0.943909,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230403148,
+      "fraud_probability": 0.9217749834060669,
+      "evidence_reliability_score": 0.838607,
+      "coverage_score": 0.938144,
+      "stability_score": 0.916105,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230404562,
+      "fraud_probability": 0.8761429786682129,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230406522,
+      "fraud_probability": 0.8937410116195679,
+      "evidence_reliability_score": 0.805233,
+      "coverage_score": 0.766667,
+      "stability_score": 0.900583,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230409249,
+      "fraud_probability": 0.9434090256690979,
+      "evidence_reliability_score": 0.865006,
+      "coverage_score": 1.0,
+      "stability_score": 0.912516,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230415011,
+      "fraud_probability": 0.9391300082206726,
+      "evidence_reliability_score": 0.7425,
+      "coverage_score": 0.65,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230415015,
+      "fraud_probability": 0.8578029870986938,
+      "evidence_reliability_score": 0.818112,
+      "coverage_score": 0.95,
+      "stability_score": 0.726529,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230417094,
+      "fraud_probability": 0.8860089778900146,
+      "evidence_reliability_score": 0.93858,
+      "coverage_score": 1.0,
+      "stability_score": 0.971451,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230422517,
+      "fraud_probability": 0.9167109727859497,
+      "evidence_reliability_score": 0.7425,
+      "coverage_score": 0.65,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230423014,
+      "fraud_probability": 0.918632984161377,
+      "evidence_reliability_score": 0.941642,
+      "coverage_score": 1.0,
+      "stability_score": 0.979104,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230424193,
+      "fraud_probability": 0.8511199951171875,
+      "evidence_reliability_score": 0.90397,
+      "coverage_score": 1.0,
+      "stability_score": 0.884926,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230427460,
+      "fraud_probability": 0.8866099715232849,
+      "evidence_reliability_score": 0.892573,
+      "coverage_score": 0.925,
+      "stability_score": 0.940808,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230427470,
+      "fraud_probability": 0.8746629953384399,
+      "evidence_reliability_score": 0.890461,
+      "coverage_score": 1.0,
+      "stability_score": 0.851151,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230428235,
+      "fraud_probability": 0.9352319836616516,
+      "evidence_reliability_score": 0.93438,
+      "coverage_score": 1.0,
+      "stability_score": 0.960951,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230429080,
+      "fraud_probability": 0.8291980028152466,
+      "evidence_reliability_score": 0.91768,
+      "coverage_score": 1.0,
+      "stability_score": 0.9192,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230435682,
+      "fraud_probability": 0.9408050179481506,
+      "evidence_reliability_score": 0.844275,
+      "coverage_score": 0.938144,
+      "stability_score": 0.930274,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230438538,
+      "fraud_probability": 0.9432830214500427,
+      "evidence_reliability_score": 0.962518,
+      "coverage_score": 1.0,
+      "stability_score": 0.906295,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "licit"
+    },
+    {
+      "tx_id": 230440525,
+      "fraud_probability": 0.9728609919548035,
+      "evidence_reliability_score": 0.641768,
+      "coverage_score": 0.433333,
+      "stability_score": 0.991921,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230440527,
+      "fraud_probability": 0.8590239882469177,
+      "evidence_reliability_score": 0.524684,
+      "coverage_score": 0.666667,
+      "stability_score": 0.311709,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230440537,
+      "fraud_probability": 0.8350260257720947,
+      "evidence_reliability_score": 0.563823,
+      "coverage_score": 0.533333,
+      "stability_score": 0.684559,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230440541,
+      "fraud_probability": 0.8316259980201721,
+      "evidence_reliability_score": 0.612625,
+      "coverage_score": 0.641667,
+      "stability_score": 0.559687,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230440542,
+      "fraud_probability": 0.9089589715003967,
+      "evidence_reliability_score": 0.888007,
+      "coverage_score": 0.9,
+      "stability_score": 0.957518,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230445172,
+      "fraud_probability": 0.9420400261878967,
+      "evidence_reliability_score": 0.678955,
+      "coverage_score": 0.533333,
+      "stability_score": 0.972389,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230451708,
+      "fraud_probability": 0.8988209962844849,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230452292,
+      "fraud_probability": 0.967752993106842,
+      "evidence_reliability_score": 0.941234,
+      "coverage_score": 1.0,
+      "stability_score": 0.978085,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230453432,
+      "fraud_probability": 0.8554019927978516,
+      "evidence_reliability_score": 0.588298,
+      "coverage_score": 0.65,
+      "stability_score": 0.614495,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230455932,
+      "fraud_probability": 0.9028549790382385,
+      "evidence_reliability_score": 0.626683,
+      "coverage_score": 0.533333,
+      "stability_score": 0.841708,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230455948,
+      "fraud_probability": 0.8514419794082642,
+      "evidence_reliability_score": 0.903312,
+      "coverage_score": 0.966667,
+      "stability_score": 0.795781,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230456068,
+      "fraud_probability": 0.9833880066871643,
+      "evidence_reliability_score": 0.673355,
+      "coverage_score": 0.533333,
+      "stability_score": 0.958388,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230456315,
+      "fraud_probability": 0.9900500178337097,
+      "evidence_reliability_score": 0.809238,
+      "coverage_score": 0.8,
+      "stability_score": 0.998096,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230456340,
+      "fraud_probability": 0.8528910279273987,
+      "evidence_reliability_score": 0.671316,
+      "coverage_score": 0.65,
+      "stability_score": 0.822039,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230456346,
+      "fraud_probability": 0.9190070033073425,
+      "evidence_reliability_score": 0.938044,
+      "coverage_score": 0.95625,
+      "stability_score": 0.894328,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230457093,
+      "fraud_probability": 0.9639099836349487,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "licit"
+    },
+    {
+      "tx_id": 230457448,
+      "fraud_probability": 0.9834129810333252,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230459063,
+      "fraud_probability": 0.845615029335022,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230459308,
+      "fraud_probability": 0.8795769810676575,
+      "evidence_reliability_score": 0.916576,
+      "coverage_score": 0.95,
+      "stability_score": 0.972689,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230459310,
+      "fraud_probability": 0.8312810063362122,
+      "evidence_reliability_score": 0.78995,
+      "coverage_score": 0.766667,
+      "stability_score": 0.862376,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230470035,
+      "fraud_probability": 0.9115800261497498,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230472374,
+      "fraud_probability": 0.9011480212211609,
+      "evidence_reliability_score": 0.742477,
+      "coverage_score": 0.65,
+      "stability_score": 0.999943,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230472377,
+      "fraud_probability": 0.9011110067367554,
+      "evidence_reliability_score": 0.916185,
+      "coverage_score": 0.925,
+      "stability_score": 0.999839,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230472380,
+      "fraud_probability": 0.900767982006073,
+      "evidence_reliability_score": 0.949935,
+      "coverage_score": 1.0,
+      "stability_score": 0.999838,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230530049,
+      "fraud_probability": 0.8395869731903076,
+      "evidence_reliability_score": 0.798142,
+      "coverage_score": 0.9,
+      "stability_score": 0.857854,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "licit"
+    },
+    {
+      "tx_id": 230530267,
+      "fraud_probability": 0.9927610158920288,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230530310,
+      "fraud_probability": 0.9441120028495789,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230530339,
+      "fraud_probability": 0.8302670121192932,
+      "evidence_reliability_score": 0.757553,
+      "coverage_score": 0.945455,
+      "stability_score": 0.705247,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230530818,
+      "fraud_probability": 0.8616260290145874,
+      "evidence_reliability_score": 0.680363,
+      "coverage_score": 0.735739,
+      "stability_score": 0.623202,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230531155,
+      "fraud_probability": 0.9421370029449463,
+      "evidence_reliability_score": 0.84202,
+      "coverage_score": 0.938144,
+      "stability_score": 0.924638,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230531156,
+      "fraud_probability": 0.9504169821739197,
+      "evidence_reliability_score": 0.843468,
+      "coverage_score": 0.938144,
+      "stability_score": 0.928258,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230531167,
+      "fraud_probability": 0.9063429832458496,
+      "evidence_reliability_score": 0.821031,
+      "coverage_score": 0.938144,
+      "stability_score": 0.872164,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230531175,
+      "fraud_probability": 0.9552140235900879,
+      "evidence_reliability_score": 0.690022,
+      "coverage_score": 0.588144,
+      "stability_score": 0.938393,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230531178,
+      "fraud_probability": 0.9025689959526062,
+      "evidence_reliability_score": 0.899213,
+      "coverage_score": 0.969072,
+      "stability_score": 0.907827,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230535061,
+      "fraud_probability": 0.9713420271873474,
+      "evidence_reliability_score": 0.570383,
+      "coverage_score": 0.383333,
+      "stability_score": 0.869706,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230539713,
+      "fraud_probability": 0.9021199941635132,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "licit"
+    },
+    {
+      "tx_id": 230541521,
+      "fraud_probability": 0.8627259731292725,
+      "evidence_reliability_score": 0.637189,
+      "coverage_score": 0.5,
+      "stability_score": 0.905472,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230543008,
+      "fraud_probability": 0.8733940124511719,
+      "evidence_reliability_score": 0.675,
+      "coverage_score": 0.5,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230543012,
+      "fraud_probability": 0.9350540041923523,
+      "evidence_reliability_score": 0.675,
+      "coverage_score": 0.5,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230543016,
+      "fraud_probability": 0.9792119860649109,
+      "evidence_reliability_score": 0.801456,
+      "coverage_score": 0.766667,
+      "stability_score": 0.89114,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230543017,
+      "fraud_probability": 0.9046170115470886,
+      "evidence_reliability_score": 0.710889,
+      "coverage_score": 0.95,
+      "stability_score": 0.458473,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230543020,
+      "fraud_probability": 0.9975060224533081,
+      "evidence_reliability_score": 0.853376,
+      "coverage_score": 0.9,
+      "stability_score": 0.99594,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230543229,
+      "fraud_probability": 0.9342820048332214,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230543233,
+      "fraud_probability": 0.8501710295677185,
+      "evidence_reliability_score": 0.657118,
+      "coverage_score": 0.5,
+      "stability_score": 0.955296,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230543243,
+      "fraud_probability": 0.8863400220870972,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230544157,
+      "fraud_probability": 0.8980579972267151,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230546608,
+      "fraud_probability": 0.893875002861023,
+      "evidence_reliability_score": 0.724527,
+      "coverage_score": 0.65,
+      "stability_score": 0.955068,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230546611,
+      "fraud_probability": 0.8667110204696655,
+      "evidence_reliability_score": 0.661158,
+      "coverage_score": 0.65,
+      "stability_score": 0.796644,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230546615,
+      "fraud_probability": 0.9301270246505737,
+      "evidence_reliability_score": 0.818404,
+      "coverage_score": 0.85,
+      "stability_score": 0.964761,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230547566,
+      "fraud_probability": 0.9272379875183105,
+      "evidence_reliability_score": 0.736738,
+      "coverage_score": 0.65,
+      "stability_score": 0.985595,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230547569,
+      "fraud_probability": 0.9277240037918091,
+      "evidence_reliability_score": 0.828163,
+      "coverage_score": 0.85,
+      "stability_score": 0.989158,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230547593,
+      "fraud_probability": 0.9194250106811523,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230548598,
+      "fraud_probability": 0.9250860214233398,
+      "evidence_reliability_score": 0.670862,
+      "coverage_score": 0.5,
+      "stability_score": 0.989654,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230548601,
+      "fraud_probability": 0.9752410054206848,
+      "evidence_reliability_score": 0.574469,
+      "coverage_score": 0.5,
+      "stability_score": 0.748672,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230548602,
+      "fraud_probability": 0.8595319986343384,
+      "evidence_reliability_score": 0.893204,
+      "coverage_score": 0.925,
+      "stability_score": 0.942385,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230548606,
+      "fraud_probability": 0.8387500047683716,
+      "evidence_reliability_score": 0.940968,
+      "coverage_score": 1.0,
+      "stability_score": 0.977421,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230548627,
+      "fraud_probability": 0.9329829812049866,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230550420,
+      "fraud_probability": 0.8606629967689514,
+      "evidence_reliability_score": 0.893923,
+      "coverage_score": 1.0,
+      "stability_score": 0.984808,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230551519,
+      "fraud_probability": 0.8908209800720215,
+      "evidence_reliability_score": 0.898862,
+      "coverage_score": 1.0,
+      "stability_score": 0.997155,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230555979,
+      "fraud_probability": 0.8606939911842346,
+      "evidence_reliability_score": 0.835096,
+      "coverage_score": 1.0,
+      "stability_score": 0.83774,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230570337,
+      "fraud_probability": 0.9396129846572876,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230575916,
+      "fraud_probability": 0.8924180269241333,
+      "evidence_reliability_score": 0.910434,
+      "coverage_score": 1.0,
+      "stability_score": 0.901085,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230576391,
+      "fraud_probability": 0.89615398645401,
+      "evidence_reliability_score": 0.737306,
+      "coverage_score": 0.65,
+      "stability_score": 0.987015,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230578491,
+      "fraud_probability": 0.8684960007667542,
+      "evidence_reliability_score": 0.661563,
+      "coverage_score": 0.55,
+      "stability_score": 0.910157,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "licit"
+    },
+    {
+      "tx_id": 230585122,
+      "fraud_probability": 0.8529499769210815,
+      "evidence_reliability_score": 0.891825,
+      "coverage_score": 0.925,
+      "stability_score": 0.938939,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "licit"
+    },
+    {
+      "tx_id": 230588237,
+      "fraud_probability": 0.9287369847297668,
+      "evidence_reliability_score": 0.878925,
+      "coverage_score": 0.9125,
+      "stability_score": 0.920749,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230594088,
+      "fraud_probability": 0.90665602684021,
+      "evidence_reliability_score": 0.647772,
+      "coverage_score": 0.5,
+      "stability_score": 0.931929,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230594099,
+      "fraud_probability": 0.8524829745292664,
+      "evidence_reliability_score": 0.717127,
+      "coverage_score": 0.691667,
+      "stability_score": 0.764692,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230594121,
+      "fraud_probability": 0.8387730121612549,
+      "evidence_reliability_score": 0.789165,
+      "coverage_score": 0.766667,
+      "stability_score": 0.860414,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230594125,
+      "fraud_probability": 0.9542179703712463,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230594518,
+      "fraud_probability": 0.8802890181541443,
+      "evidence_reliability_score": 0.715373,
+      "coverage_score": 0.65,
+      "stability_score": 0.932183,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230595726,
+      "fraud_probability": 0.8305500149726868,
+      "evidence_reliability_score": 0.887033,
+      "coverage_score": 1.0,
+      "stability_score": 0.967583,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230599188,
+      "fraud_probability": 0.8454769849777222,
+      "evidence_reliability_score": 0.839503,
+      "coverage_score": 1.0,
+      "stability_score": 0.848756,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230602228,
+      "fraud_probability": 0.9565809965133667,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230602331,
+      "fraud_probability": 0.893028974533081,
+      "evidence_reliability_score": 0.892342,
+      "coverage_score": 0.975,
+      "stability_score": 0.88398,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230635711,
+      "fraud_probability": 0.8291029930114746,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230641053,
+      "fraud_probability": 0.8425530195236206,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230642382,
+      "fraud_probability": 0.9187380075454712,
+      "evidence_reliability_score": 0.883416,
+      "coverage_score": 0.95,
+      "stability_score": 0.889789,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230642389,
+      "fraud_probability": 0.9304029941558838,
+      "evidence_reliability_score": 0.880621,
+      "coverage_score": 0.85,
+      "stability_score": 0.995304,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230645761,
+      "fraud_probability": 0.8555430173873901,
+      "evidence_reliability_score": 0.704623,
+      "coverage_score": 0.65,
+      "stability_score": 0.905309,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230645798,
+      "fraud_probability": 0.9387339949607849,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230649772,
+      "fraud_probability": 0.8244779706001282,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230650425,
+      "fraud_probability": 0.954882025718689,
+      "evidence_reliability_score": 0.64214,
+      "coverage_score": 0.458333,
+      "stability_score": 0.964725,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230651378,
+      "fraud_probability": 0.848330020904541,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230658291,
+      "fraud_probability": 0.9557200074195862,
+      "evidence_reliability_score": 0.667478,
+      "coverage_score": 0.5,
+      "stability_score": 0.981194,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 230770485,
+      "fraud_probability": 0.8441929817199707,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "licit"
+    },
+    {
+      "tx_id": 230816223,
+      "fraud_probability": 0.962103009223938,
+      "evidence_reliability_score": 0.885034,
+      "coverage_score": 0.875,
+      "stability_score": 0.978209,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 231128114,
+      "fraud_probability": 0.8465530276298523,
+      "evidence_reliability_score": 0.792818,
+      "coverage_score": 1.0,
+      "stability_score": 0.607046,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 231162971,
+      "fraud_probability": 0.9322860240936279,
+      "evidence_reliability_score": 0.892617,
+      "coverage_score": 1.0,
+      "stability_score": 0.981542,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 231184466,
+      "fraud_probability": 0.9279590249061584,
+      "evidence_reliability_score": 0.727877,
+      "coverage_score": 0.65,
+      "stability_score": 0.963444,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 231193618,
+      "fraud_probability": 0.9257779717445374,
+      "evidence_reliability_score": 0.69068,
+      "coverage_score": 0.65,
+      "stability_score": 0.87045,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 231208959,
+      "fraud_probability": 0.9106820225715637,
+      "evidence_reliability_score": 0.7425,
+      "coverage_score": 0.65,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 231209003,
+      "fraud_probability": 0.9478740096092224,
+      "evidence_reliability_score": 0.895422,
+      "coverage_score": 1.0,
+      "stability_score": 0.988554,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 231264468,
+      "fraud_probability": 0.9167940020561218,
+      "evidence_reliability_score": 0.868232,
+      "coverage_score": 1.0,
+      "stability_score": 0.920579,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 231473071,
+      "fraud_probability": 0.939624011516571,
+      "evidence_reliability_score": 0.826529,
+      "coverage_score": 1.0,
+      "stability_score": 0.691324,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 231492487,
+      "fraud_probability": 0.8307880163192749,
+      "evidence_reliability_score": 0.791712,
+      "coverage_score": 0.85,
+      "stability_score": 0.898029,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 231599922,
+      "fraud_probability": 0.9550259709358215,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 231987305,
+      "fraud_probability": 0.9865319728851318,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 231992647,
+      "fraud_probability": 0.862405002117157,
+      "evidence_reliability_score": 0.769843,
+      "coverage_score": 0.94,
+      "stability_score": 0.742108,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 231995274,
+      "fraud_probability": 0.940064013004303,
+      "evidence_reliability_score": 0.976069,
+      "coverage_score": 1.0,
+      "stability_score": 0.940172,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 231995279,
+      "fraud_probability": 0.8562129735946655,
+      "evidence_reliability_score": 0.855315,
+      "coverage_score": 1.0,
+      "stability_score": 0.888287,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 231998131,
+      "fraud_probability": 0.9085069894790649,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "licit"
+    },
+    {
+      "tx_id": 231999952,
+      "fraud_probability": 0.984125018119812,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232000573,
+      "fraud_probability": 0.9287859797477722,
+      "evidence_reliability_score": 0.676686,
+      "coverage_score": 0.571739,
+      "stability_score": 0.923509,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232000925,
+      "fraud_probability": 0.9880520105361938,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232000936,
+      "fraud_probability": 0.994051992893219,
+      "evidence_reliability_score": 0.609416,
+      "coverage_score": 0.55,
+      "stability_score": 0.779791,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232001265,
+      "fraud_probability": 0.8260800242424011,
+      "evidence_reliability_score": 0.9,
+      "coverage_score": 1.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232002071,
+      "fraud_probability": 0.9237290024757385,
+      "evidence_reliability_score": 0.880154,
+      "coverage_score": 1.0,
+      "stability_score": 0.950385,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232007343,
+      "fraud_probability": 0.9071469902992249,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232009949,
+      "fraud_probability": 0.850911021232605,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232010801,
+      "fraud_probability": 0.9010679721832275,
+      "evidence_reliability_score": 0.702425,
+      "coverage_score": 0.65,
+      "stability_score": 0.899813,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232012602,
+      "fraud_probability": 0.9255669713020325,
+      "evidence_reliability_score": 0.574775,
+      "coverage_score": 1.0,
+      "stability_score": 0.186936,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232014177,
+      "fraud_probability": 0.8751670122146606,
+      "evidence_reliability_score": 0.933937,
+      "coverage_score": 1.0,
+      "stability_score": 0.959843,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232022473,
+      "fraud_probability": 0.9050390124320984,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232023157,
+      "fraud_probability": 0.9072719812393188,
+      "evidence_reliability_score": 0.791286,
+      "coverage_score": 1.0,
+      "stability_score": 0.478215,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232023159,
+      "fraud_probability": 0.988044023513794,
+      "evidence_reliability_score": 0.897448,
+      "coverage_score": 0.95,
+      "stability_score": 0.92487,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232023197,
+      "fraud_probability": 0.9366859793663025,
+      "evidence_reliability_score": 0.890287,
+      "coverage_score": 1.0,
+      "stability_score": 0.975718,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232033534,
+      "fraud_probability": 0.9924690127372742,
+      "evidence_reliability_score": 0.839404,
+      "coverage_score": 0.9,
+      "stability_score": 0.961011,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232038802,
+      "fraud_probability": 0.9122049808502197,
+      "evidence_reliability_score": 0.724997,
+      "coverage_score": 0.65,
+      "stability_score": 0.956242,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232038812,
+      "fraud_probability": 0.9940659999847412,
+      "evidence_reliability_score": 0.697315,
+      "coverage_score": 0.55,
+      "stability_score": 0.999537,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232038814,
+      "fraud_probability": 0.8428030014038086,
+      "evidence_reliability_score": 0.625718,
+      "coverage_score": 0.55,
+      "stability_score": 0.820545,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232054857,
+      "fraud_probability": 0.8476750254631042,
+      "evidence_reliability_score": 0.798385,
+      "coverage_score": 0.95,
+      "stability_score": 0.802213,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232054861,
+      "fraud_probability": 0.8230050206184387,
+      "evidence_reliability_score": 0.763851,
+      "coverage_score": 0.95,
+      "stability_score": 0.715878,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232055535,
+      "fraud_probability": 0.9844099879264832,
+      "evidence_reliability_score": 0.827969,
+      "coverage_score": 0.85,
+      "stability_score": 0.988672,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232060233,
+      "fraud_probability": 0.8534219861030579,
+      "evidence_reliability_score": 0.835349,
+      "coverage_score": 1.0,
+      "stability_score": 0.838373,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232067704,
+      "fraud_probability": 0.8692010045051575,
+      "evidence_reliability_score": 0.728169,
+      "coverage_score": 0.65,
+      "stability_score": 0.964173,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232068046,
+      "fraud_probability": 0.8709570169448853,
+      "evidence_reliability_score": 0.860596,
+      "coverage_score": 0.925,
+      "stability_score": 0.860865,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232070451,
+      "fraud_probability": 0.868340015411377,
+      "evidence_reliability_score": 0.884183,
+      "coverage_score": 1.0,
+      "stability_score": 0.960458,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232070567,
+      "fraud_probability": 0.9915400147438049,
+      "evidence_reliability_score": 0.897843,
+      "coverage_score": 1.0,
+      "stability_score": 0.994609,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232070826,
+      "fraud_probability": 0.8401790261268616,
+      "evidence_reliability_score": 0.95083,
+      "coverage_score": 0.975,
+      "stability_score": 0.905201,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232071085,
+      "fraud_probability": 0.8942720293998718,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232073373,
+      "fraud_probability": 0.9584659934043884,
+      "evidence_reliability_score": 0.651046,
+      "coverage_score": 0.483333,
+      "stability_score": 0.958864,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232073378,
+      "fraud_probability": 0.9577119946479797,
+      "evidence_reliability_score": 0.706468,
+      "coverage_score": 0.6,
+      "stability_score": 0.966169,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232091677,
+      "fraud_probability": 0.9717029929161072,
+      "evidence_reliability_score": 0.935117,
+      "coverage_score": 1.0,
+      "stability_score": 0.962792,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232100126,
+      "fraud_probability": 0.8258529901504517,
+      "evidence_reliability_score": 0.72012,
+      "coverage_score": 0.691667,
+      "stability_score": 0.772174,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232340225,
+      "fraud_probability": 0.9883360266685486,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232340237,
+      "fraud_probability": 0.9786229729652405,
+      "evidence_reliability_score": 0.944145,
+      "coverage_score": 1.0,
+      "stability_score": 0.985363,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232340238,
+      "fraud_probability": 0.9733070135116577,
+      "evidence_reliability_score": 0.916434,
+      "coverage_score": 1.0,
+      "stability_score": 0.916086,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232342235,
+      "fraud_probability": 0.9754679799079895,
+      "evidence_reliability_score": 0.547543,
+      "coverage_score": 0.65,
+      "stability_score": 0.512607,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232344069,
+      "fraud_probability": 0.8870180249214172,
+      "evidence_reliability_score": 0.672101,
+      "coverage_score": 0.5,
+      "stability_score": 0.992753,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "licit"
+    },
+    {
+      "tx_id": 232345694,
+      "fraud_probability": 0.8898730278015137,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232346256,
+      "fraud_probability": 0.9869120121002197,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232352891,
+      "fraud_probability": 0.8656600117683411,
+      "evidence_reliability_score": 0.938433,
+      "coverage_score": 1.0,
+      "stability_score": 0.846083,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232354179,
+      "fraud_probability": 0.9077349901199341,
+      "evidence_reliability_score": 0.715653,
+      "coverage_score": 0.65,
+      "stability_score": 0.932883,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232359372,
+      "fraud_probability": 0.9920979738235474,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232368264,
+      "fraud_probability": 0.8219320178031921,
+      "evidence_reliability_score": 0.833293,
+      "coverage_score": 1.0,
+      "stability_score": 0.708231,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232378972,
+      "fraud_probability": 0.9610099792480469,
+      "evidence_reliability_score": 0.839731,
+      "coverage_score": 0.9,
+      "stability_score": 0.961828,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232378983,
+      "fraud_probability": 0.9882630109786987,
+      "evidence_reliability_score": 0.830578,
+      "coverage_score": 0.85,
+      "stability_score": 0.995194,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232379155,
+      "fraud_probability": 0.9028580188751221,
+      "evidence_reliability_score": 0.709911,
+      "coverage_score": 0.65,
+      "stability_score": 0.918528,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232379207,
+      "fraud_probability": 0.9547449946403503,
+      "evidence_reliability_score": 0.776501,
+      "coverage_score": 0.85,
+      "stability_score": 0.860002,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232379211,
+      "fraud_probability": 0.9359109997749329,
+      "evidence_reliability_score": 0.716564,
+      "coverage_score": 0.65,
+      "stability_score": 0.935159,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232379391,
+      "fraud_probability": 0.9909120202064514,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232381096,
+      "fraud_probability": 0.8351380228996277,
+      "evidence_reliability_score": 0.701627,
+      "coverage_score": 0.65,
+      "stability_score": 0.897817,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232383544,
+      "fraud_probability": 0.9381620287895203,
+      "evidence_reliability_score": 0.907991,
+      "coverage_score": 0.925,
+      "stability_score": 0.979352,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232400448,
+      "fraud_probability": 0.8434810042381287,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232400857,
+      "fraud_probability": 0.8559209704399109,
+      "evidence_reliability_score": 0.938354,
+      "coverage_score": 1.0,
+      "stability_score": 0.845884,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232403460,
+      "fraud_probability": 0.8285279870033264,
+      "evidence_reliability_score": 0.926643,
+      "coverage_score": 0.95,
+      "stability_score": 0.872856,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232404317,
+      "fraud_probability": 0.936273992061615,
+      "evidence_reliability_score": 0.721686,
+      "coverage_score": 0.65,
+      "stability_score": 0.947964,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232408659,
+      "fraud_probability": 0.8764870166778564,
+      "evidence_reliability_score": 0.35608,
+      "coverage_score": 0.65,
+      "stability_score": 0.033949,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232408661,
+      "fraud_probability": 0.9763010144233704,
+      "evidence_reliability_score": 0.820874,
+      "coverage_score": 0.85,
+      "stability_score": 0.970936,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232418290,
+      "fraud_probability": 0.845615029335022,
+      "evidence_reliability_score": 0.871163,
+      "coverage_score": 1.0,
+      "stability_score": 0.802907,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232418718,
+      "fraud_probability": 0.9472429752349854,
+      "evidence_reliability_score": 0.899264,
+      "coverage_score": 0.925,
+      "stability_score": 0.957536,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232420741,
+      "fraud_probability": 0.9702860116958618,
+      "evidence_reliability_score": 0.720782,
+      "coverage_score": 0.65,
+      "stability_score": 0.945704,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232420747,
+      "fraud_probability": 0.9506059885025024,
+      "evidence_reliability_score": 0.732897,
+      "coverage_score": 0.65,
+      "stability_score": 0.975993,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232422609,
+      "fraud_probability": 0.942562997341156,
+      "evidence_reliability_score": 0.833811,
+      "coverage_score": 0.766667,
+      "stability_score": 0.972028,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232422622,
+      "fraud_probability": 0.9005550146102905,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232427764,
+      "fraud_probability": 0.8777009844779968,
+      "evidence_reliability_score": 0.696905,
+      "coverage_score": 0.666667,
+      "stability_score": 0.742262,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232427770,
+      "fraud_probability": 0.909093976020813,
+      "evidence_reliability_score": 0.623311,
+      "coverage_score": 0.433333,
+      "stability_score": 0.945777,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232429015,
+      "fraud_probability": 0.8913580179214478,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232430454,
+      "fraud_probability": 0.9962620139122009,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232431927,
+      "fraud_probability": 0.9950850009918213,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "licit"
+    },
+    {
+      "tx_id": 232432875,
+      "fraud_probability": 0.992825984954834,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232432878,
+      "fraud_probability": 0.9105259776115417,
+      "evidence_reliability_score": 0.816561,
+      "coverage_score": 0.739116,
+      "stability_score": 0.959896,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232432880,
+      "fraud_probability": 0.9777730107307434,
+      "evidence_reliability_score": 0.863899,
+      "coverage_score": 0.944898,
+      "stability_score": 0.971738,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232432884,
+      "fraud_probability": 0.9708219766616821,
+      "evidence_reliability_score": 0.862738,
+      "coverage_score": 0.944898,
+      "stability_score": 0.968834,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232432890,
+      "fraud_probability": 0.9650359749794006,
+      "evidence_reliability_score": 0.85992,
+      "coverage_score": 0.944898,
+      "stability_score": 0.96179,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232432891,
+      "fraud_probability": 0.9627450108528137,
+      "evidence_reliability_score": 0.86077,
+      "coverage_score": 0.707483,
+      "stability_score": 0.981006,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232432894,
+      "fraud_probability": 0.9477890133857727,
+      "evidence_reliability_score": 0.677817,
+      "coverage_score": 0.533333,
+      "stability_score": 0.969543,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232432896,
+      "fraud_probability": 0.8620970249176025,
+      "evidence_reliability_score": 0.935731,
+      "coverage_score": 0.981633,
+      "stability_score": 0.859991,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232438575,
+      "fraud_probability": 0.9931910037994385,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232446232,
+      "fraud_probability": 0.9682790040969849,
+      "evidence_reliability_score": 0.949417,
+      "coverage_score": 0.95,
+      "stability_score": 0.929794,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232473580,
+      "fraud_probability": 0.9646379947662354,
+      "evidence_reliability_score": 0.812399,
+      "coverage_score": 0.914286,
+      "stability_score": 0.877425,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232473581,
+      "fraud_probability": 0.9504740238189697,
+      "evidence_reliability_score": 0.854849,
+      "coverage_score": 0.914286,
+      "stability_score": 0.983552,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232473582,
+      "fraud_probability": 0.9479830265045166,
+      "evidence_reliability_score": 0.824101,
+      "coverage_score": 0.914286,
+      "stability_score": 0.906681,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232629023,
+      "fraud_probability": 0.9633030295372009,
+      "evidence_reliability_score": 0.885912,
+      "coverage_score": 1.0,
+      "stability_score": 0.96478,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "illicit"
+    },
+    {
+      "tx_id": 232629705,
+      "fraud_probability": 0.892507016658783,
+      "evidence_reliability_score": 0.889478,
+      "coverage_score": 1.0,
+      "stability_score": 0.973696,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232654981,
+      "fraud_probability": 0.9851639866828918,
+      "evidence_reliability_score": 0.738982,
+      "coverage_score": 0.65,
+      "stability_score": 0.991205,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232661365,
+      "fraud_probability": 0.9788179993629456,
+      "evidence_reliability_score": 0.894165,
+      "coverage_score": 1.0,
+      "stability_score": 0.985414,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232686668,
+      "fraud_probability": 0.8991699814796448,
+      "evidence_reliability_score": 0.727769,
+      "coverage_score": 0.65,
+      "stability_score": 0.963173,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232784222,
+      "fraud_probability": 0.8545050024986267,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232894457,
+      "fraud_probability": 0.8891559839248657,
+      "evidence_reliability_score": 0.912105,
+      "coverage_score": 0.925,
+      "stability_score": 0.989637,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232896564,
+      "fraud_probability": 0.9955999851226807,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232896849,
+      "fraud_probability": 0.9026740193367004,
+      "evidence_reliability_score": 0.893023,
+      "coverage_score": 1.0,
+      "stability_score": 0.982556,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232896856,
+      "fraud_probability": 0.9657989740371704,
+      "evidence_reliability_score": 0.882298,
+      "coverage_score": 1.0,
+      "stability_score": 0.955744,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232896858,
+      "fraud_probability": 0.9311580061912537,
+      "evidence_reliability_score": 0.890952,
+      "coverage_score": 1.0,
+      "stability_score": 0.977379,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232897183,
+      "fraud_probability": 0.9760710000991821,
+      "evidence_reliability_score": 0.91667,
+      "coverage_score": 0.95,
+      "stability_score": 0.972926,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232898835,
+      "fraud_probability": 0.8268399834632874,
+      "evidence_reliability_score": 0.83927,
+      "coverage_score": 0.85,
+      "stability_score": 0.891924,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232902264,
+      "fraud_probability": 0.9480530023574829,
+      "evidence_reliability_score": 0.7425,
+      "coverage_score": 0.65,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232919595,
+      "fraud_probability": 0.8393539786338806,
+      "evidence_reliability_score": 0.618972,
+      "coverage_score": 0.5,
+      "stability_score": 0.859931,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232948747,
+      "fraud_probability": 0.8983129858970642,
+      "evidence_reliability_score": 0.737784,
+      "coverage_score": 0.65,
+      "stability_score": 0.988211,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232956030,
+      "fraud_probability": 0.9839919805526733,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232957860,
+      "fraud_probability": 0.8742600083351135,
+      "evidence_reliability_score": 0.903826,
+      "coverage_score": 1.0,
+      "stability_score": 0.884566,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232959350,
+      "fraud_probability": 0.9613450169563293,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 232959351,
+      "fraud_probability": 0.9343420267105103,
+      "evidence_reliability_score": 0.679131,
+      "coverage_score": 0.65,
+      "stability_score": 0.716578,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 233099498,
+      "fraud_probability": 0.9447420239448547,
+      "evidence_reliability_score": 0.896233,
+      "coverage_score": 0.95,
+      "stability_score": 0.921832,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 233101911,
+      "fraud_probability": 0.8536710143089294,
+      "evidence_reliability_score": 0.840973,
+      "coverage_score": 0.9,
+      "stability_score": 0.964932,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 233237033,
+      "fraud_probability": 0.901639997959137,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 233244155,
+      "fraud_probability": 0.9902629852294922,
+      "evidence_reliability_score": 0.65175,
+      "coverage_score": 0.45,
+      "stability_score": 0.998125,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 233393437,
+      "fraud_probability": 0.8756279945373535,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 233583133,
+      "fraud_probability": 0.9696789979934692,
+      "evidence_reliability_score": 0.742456,
+      "coverage_score": 0.65,
+      "stability_score": 0.999889,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 233599200,
+      "fraud_probability": 0.8819329738616943,
+      "evidence_reliability_score": 0.770965,
+      "coverage_score": 0.666667,
+      "stability_score": 0.927412,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 233627096,
+      "fraud_probability": 0.9714289903640747,
+      "evidence_reliability_score": 0.634833,
+      "coverage_score": 0.433333,
+      "stability_score": 0.974583,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 234002839,
+      "fraud_probability": 0.9626610279083252,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 234088748,
+      "fraud_probability": 0.9900739789009094,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 234424738,
+      "fraud_probability": 0.8672299981117249,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 234431628,
+      "fraud_probability": 0.8886470198631287,
+      "evidence_reliability_score": 0.610337,
+      "coverage_score": 0.9,
+      "stability_score": 0.388342,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 234441424,
+      "fraud_probability": 0.9334959983825684,
+      "evidence_reliability_score": 0.739891,
+      "coverage_score": 0.65,
+      "stability_score": 0.993477,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 234441429,
+      "fraud_probability": 0.9318950176239014,
+      "evidence_reliability_score": 0.888303,
+      "coverage_score": 0.875,
+      "stability_score": 0.986382,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 234442451,
+      "fraud_probability": 0.9159640073776245,
+      "evidence_reliability_score": 0.841392,
+      "coverage_score": 0.766667,
+      "stability_score": 0.99098,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 234442454,
+      "fraud_probability": 0.8405669927597046,
+      "evidence_reliability_score": 0.854237,
+      "coverage_score": 0.9,
+      "stability_score": 0.873092,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 234469735,
+      "fraud_probability": 0.8680400252342224,
+      "evidence_reliability_score": 0.737853,
+      "coverage_score": 0.65,
+      "stability_score": 0.988382,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 234494896,
+      "fraud_probability": 0.992097020149231,
+      "evidence_reliability_score": 0.83095,
+      "coverage_score": 0.85,
+      "stability_score": 0.996126,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 25458637,
+      "fraud_probability": 0.8960009813308716,
+      "evidence_reliability_score": 0.70751,
+      "coverage_score": 0.65,
+      "stability_score": 0.912524,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 25458638,
+      "fraud_probability": 0.824222981929779,
+      "evidence_reliability_score": 0.711926,
+      "coverage_score": 0.65,
+      "stability_score": 0.923565,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 25458639,
+      "fraud_probability": 0.8662449717521667,
+      "evidence_reliability_score": 0.650443,
+      "coverage_score": 0.5,
+      "stability_score": 0.938609,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 66039223,
+      "fraud_probability": 0.8426719903945923,
+      "evidence_reliability_score": 0.846289,
+      "coverage_score": 1.0,
+      "stability_score": 0.740723,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 76826633,
+      "fraud_probability": 0.9836980104446411,
+      "evidence_reliability_score": 0.893679,
+      "coverage_score": 1.0,
+      "stability_score": 0.984198,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 92578835,
+      "fraud_probability": 0.9480379819869995,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 92578836,
+      "fraud_probability": 0.9012860059738159,
+      "evidence_reliability_score": 0.68077,
+      "coverage_score": 0.55,
+      "stability_score": 0.958176,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 97535253,
+      "fraud_probability": 0.9031270146369934,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 113885701,
+      "fraud_probability": 0.9657629728317261,
+      "evidence_reliability_score": 0.735595,
+      "coverage_score": 0.65,
+      "stability_score": 0.982738,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 113885702,
+      "fraud_probability": 0.8761119842529297,
+      "evidence_reliability_score": 0.917739,
+      "coverage_score": 1.0,
+      "stability_score": 0.919348,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 113885703,
+      "fraud_probability": 0.9501389861106873,
+      "evidence_reliability_score": 0.656276,
+      "coverage_score": 0.5,
+      "stability_score": 0.953191,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 118491773,
+      "fraud_probability": 0.9898470044136047,
+      "evidence_reliability_score": 0.889937,
+      "coverage_score": 0.758621,
+      "stability_score": 0.996395,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "licit"
+    },
+    {
+      "tx_id": 125495355,
+      "fraud_probability": 0.9065899848937988,
+      "evidence_reliability_score": 0.874728,
+      "coverage_score": 0.925,
+      "stability_score": 0.896194,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 125900879,
+      "fraud_probability": 0.8890830278396606,
+      "evidence_reliability_score": 0.834375,
+      "coverage_score": 0.9,
+      "stability_score": 0.948437,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 133616233,
+      "fraud_probability": 0.8856300115585327,
+      "evidence_reliability_score": 0.942515,
+      "coverage_score": 1.0,
+      "stability_score": 0.981287,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 134371258,
+      "fraud_probability": 0.9803479909896851,
+      "evidence_reliability_score": 0.738605,
+      "coverage_score": 0.65,
+      "stability_score": 0.990263,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 150817961,
+      "fraud_probability": 0.9148489832878113,
+      "evidence_reliability_score": 0.797061,
+      "coverage_score": 1.0,
+      "stability_score": 0.617654,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 163838500,
+      "fraud_probability": 0.9252690076828003,
+      "evidence_reliability_score": 0.873069,
+      "coverage_score": 1.0,
+      "stability_score": 0.932672,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 171938153,
+      "fraud_probability": 0.9463940262794495,
+      "evidence_reliability_score": 0.945802,
+      "coverage_score": 1.0,
+      "stability_score": 0.989505,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 191873722,
+      "fraud_probability": 0.8643090128898621,
+      "evidence_reliability_score": 0.932895,
+      "coverage_score": 1.0,
+      "stability_score": 0.957237,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 201377120,
+      "fraud_probability": 0.9613720178604126,
+      "evidence_reliability_score": 0.888561,
+      "coverage_score": 1.0,
+      "stability_score": 0.971402,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 216087557,
+      "fraud_probability": 0.9755939841270447,
+      "evidence_reliability_score": 0.891024,
+      "coverage_score": 1.0,
+      "stability_score": 0.97756,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 221821097,
+      "fraud_probability": 0.8286719918251038,
+      "evidence_reliability_score": 0.815366,
+      "coverage_score": 1.0,
+      "stability_score": 0.788414,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 228548214,
+      "fraud_probability": 0.9491260051727295,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 234212450,
+      "fraud_probability": 0.9145849943161011,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 235779590,
+      "fraud_probability": 0.8493819832801819,
+      "evidence_reliability_score": 0.784091,
+      "coverage_score": 0.766667,
+      "stability_score": 0.847726,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 236663337,
+      "fraud_probability": 0.8338919878005981,
+      "evidence_reliability_score": 0.78708,
+      "coverage_score": 1.0,
+      "stability_score": 0.717699,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 238676348,
+      "fraud_probability": 0.9611669778823853,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 238715066,
+      "fraud_probability": 0.8626980185508728,
+      "evidence_reliability_score": 0.907732,
+      "coverage_score": 0.95,
+      "stability_score": 0.950581,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 241216754,
+      "fraud_probability": 0.8282949924468994,
+      "evidence_reliability_score": 0.899128,
+      "coverage_score": 1.0,
+      "stability_score": 0.872819,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 241907539,
+      "fraud_probability": 0.9082549810409546,
+      "evidence_reliability_score": 0.72217,
+      "coverage_score": 0.65,
+      "stability_score": 0.949175,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 242091259,
+      "fraud_probability": 0.8988919854164124,
+      "evidence_reliability_score": 0.824226,
+      "coverage_score": 0.85,
+      "stability_score": 0.979315,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 245595124,
+      "fraud_probability": 0.9318230152130127,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 245920404,
+      "fraud_probability": 0.8424059748649597,
+      "evidence_reliability_score": 0.597165,
+      "coverage_score": 0.5,
+      "stability_score": 0.805413,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 246746558,
+      "fraud_probability": 0.952023983001709,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 250643664,
+      "fraud_probability": 0.8434299826622009,
+      "evidence_reliability_score": 0.860297,
+      "coverage_score": 0.925,
+      "stability_score": 0.860118,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 256864345,
+      "fraud_probability": 0.886277973651886,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 260549105,
+      "fraud_probability": 0.8981990218162537,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "licit"
+    },
+    {
+      "tx_id": 260549108,
+      "fraud_probability": 0.9185199737548828,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "licit"
+    },
+    {
+      "tx_id": 260906300,
+      "fraud_probability": 0.8528299927711487,
+      "evidence_reliability_score": 0.80894,
+      "coverage_score": 0.925,
+      "stability_score": 0.731724,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 270726408,
+      "fraud_probability": 0.9155740141868591,
+      "evidence_reliability_score": 0.884723,
+      "coverage_score": 1.0,
+      "stability_score": 0.961807,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 273609628,
+      "fraud_probability": 0.8926330208778381,
+      "evidence_reliability_score": 0.587698,
+      "coverage_score": 0.45,
+      "stability_score": 0.837996,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 274551495,
+      "fraud_probability": 0.9180579781532288,
+      "evidence_reliability_score": 0.877798,
+      "coverage_score": 1.0,
+      "stability_score": 0.944496,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 274955859,
+      "fraud_probability": 0.9675729870796204,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 275759234,
+      "fraud_probability": 0.9115800261497498,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 278089077,
+      "fraud_probability": 0.9686470031738281,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 278186633,
+      "fraud_probability": 0.9305329918861389,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 278938354,
+      "fraud_probability": 0.8979089856147766,
+      "evidence_reliability_score": 0.774164,
+      "coverage_score": 0.85,
+      "stability_score": 0.85416,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 280308414,
+      "fraud_probability": 0.9165850281715393,
+      "evidence_reliability_score": 0.763174,
+      "coverage_score": 0.641667,
+      "stability_score": 0.93606,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 280308416,
+      "fraud_probability": 0.9565169811248779,
+      "evidence_reliability_score": 0.719814,
+      "coverage_score": 0.65,
+      "stability_score": 0.943285,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 289269312,
+      "fraud_probability": 0.8491439819335938,
+      "evidence_reliability_score": 0.718202,
+      "coverage_score": 0.9,
+      "stability_score": 0.658006,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "illicit"
+    },
+    {
+      "tx_id": 292239169,
+      "fraud_probability": 0.9875190258026123,
+      "evidence_reliability_score": 0.68432,
+      "coverage_score": 0.533333,
+      "stability_score": 0.985799,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 296778292,
+      "fraud_probability": 0.9646750092506409,
+      "evidence_reliability_score": 0.620329,
+      "coverage_score": 0.383333,
+      "stability_score": 0.994572,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 296778911,
+      "fraud_probability": 0.9626070261001587,
+      "evidence_reliability_score": 0.673812,
+      "coverage_score": 0.5,
+      "stability_score": 0.997029,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 296778932,
+      "fraud_probability": 0.946711003780365,
+      "evidence_reliability_score": 0.943735,
+      "coverage_score": 1.0,
+      "stability_score": 0.984338,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 297122730,
+      "fraud_probability": 0.9931439757347107,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 297622262,
+      "fraud_probability": 0.8571029901504517,
+      "evidence_reliability_score": 0.894487,
+      "coverage_score": 1.0,
+      "stability_score": 0.861218,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 304446024,
+      "fraud_probability": 0.9044510126113892,
+      "evidence_reliability_score": 0.565956,
+      "coverage_score": 0.533333,
+      "stability_score": 0.68989,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 304885944,
+      "fraud_probability": 0.9119560122489929,
+      "evidence_reliability_score": 0.904413,
+      "coverage_score": 1.0,
+      "stability_score": 0.886033,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 305601163,
+      "fraud_probability": 0.8376340270042419,
+      "evidence_reliability_score": 0.675,
+      "coverage_score": 0.5,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 308219430,
+      "fraud_probability": 0.8725450038909912,
+      "evidence_reliability_score": 0.830421,
+      "coverage_score": 0.94,
+      "stability_score": 0.893553,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 308276241,
+      "fraud_probability": 0.9528130292892456,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 309930098,
+      "fraud_probability": 0.9238290190696716,
+      "evidence_reliability_score": 0.712949,
+      "coverage_score": 0.65,
+      "stability_score": 0.926123,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 309930762,
+      "fraud_probability": 0.964214026927948,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 309934189,
+      "fraud_probability": 0.9713500142097473,
+      "evidence_reliability_score": 0.890822,
+      "coverage_score": 1.0,
+      "stability_score": 0.977055,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 309934436,
+      "fraud_probability": 0.8852909803390503,
+      "evidence_reliability_score": 0.53232,
+      "coverage_score": 1.0,
+      "stability_score": 0.0808,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 309939208,
+      "fraud_probability": 0.8915820121765137,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 309941443,
+      "fraud_probability": 0.8795710206031799,
+      "evidence_reliability_score": 0.772402,
+      "coverage_score": 0.9,
+      "stability_score": 0.668505,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 309941447,
+      "fraud_probability": 0.9409580230712891,
+      "evidence_reliability_score": 0.667733,
+      "coverage_score": 0.533333,
+      "stability_score": 0.944333,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 309941534,
+      "fraud_probability": 0.9713550209999084,
+      "evidence_reliability_score": 0.877321,
+      "coverage_score": 1.0,
+      "stability_score": 0.943303,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 309950470,
+      "fraud_probability": 0.8923680186271667,
+      "evidence_reliability_score": 0.889698,
+      "coverage_score": 0.925,
+      "stability_score": 0.933621,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 309950842,
+      "fraud_probability": 0.8837739825248718,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 309951048,
+      "fraud_probability": 0.8309710025787354,
+      "evidence_reliability_score": 0.906595,
+      "coverage_score": 0.966667,
+      "stability_score": 0.803986,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 309951050,
+      "fraud_probability": 0.8972349762916565,
+      "evidence_reliability_score": 0.82623,
+      "coverage_score": 0.766667,
+      "stability_score": 0.953074,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 309952163,
+      "fraud_probability": 0.9313849806785583,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 309953426,
+      "fraud_probability": 0.8697839975357056,
+      "evidence_reliability_score": 0.823858,
+      "coverage_score": 0.766667,
+      "stability_score": 0.947146,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 309959472,
+      "fraud_probability": 0.9343910217285156,
+      "evidence_reliability_score": 0.821629,
+      "coverage_score": 0.86,
+      "stability_score": 0.961571,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 309959475,
+      "fraud_probability": 0.9877600073814392,
+      "evidence_reliability_score": 0.7425,
+      "coverage_score": 0.65,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 309959481,
+      "fraud_probability": 0.92951899766922,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 309959969,
+      "fraud_probability": 0.850504994392395,
+      "evidence_reliability_score": 0.752053,
+      "coverage_score": 0.925,
+      "stability_score": 0.589507,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 309959971,
+      "fraud_probability": 0.830672025680542,
+      "evidence_reliability_score": 0.803854,
+      "coverage_score": 0.925,
+      "stability_score": 0.71901,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 309960440,
+      "fraud_probability": 0.8651270270347595,
+      "evidence_reliability_score": 0.838064,
+      "coverage_score": 0.975,
+      "stability_score": 0.748285,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 309960529,
+      "fraud_probability": 0.975271999835968,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 309961217,
+      "fraud_probability": 0.9430249929428101,
+      "evidence_reliability_score": 0.84896,
+      "coverage_score": 1.0,
+      "stability_score": 0.872401,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 309962091,
+      "fraud_probability": 0.8847270011901855,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 309963055,
+      "fraud_probability": 0.8461210131645203,
+      "evidence_reliability_score": 0.806912,
+      "coverage_score": 0.766667,
+      "stability_score": 0.904779,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 309965755,
+      "fraud_probability": 0.9181659817695618,
+      "evidence_reliability_score": 0.733687,
+      "coverage_score": 0.65,
+      "stability_score": 0.977969,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 309965782,
+      "fraud_probability": 0.969107985496521,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 309967598,
+      "fraud_probability": 0.8544459939002991,
+      "evidence_reliability_score": 0.564582,
+      "coverage_score": 0.55,
+      "stability_score": 0.667706,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 309969355,
+      "fraud_probability": 0.8237029910087585,
+      "evidence_reliability_score": 0.915602,
+      "coverage_score": 1.0,
+      "stability_score": 0.914005,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 309971764,
+      "fraud_probability": 0.9168760180473328,
+      "evidence_reliability_score": 0.545814,
+      "coverage_score": 0.5,
+      "stability_score": 0.677035,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 309971807,
+      "fraud_probability": 0.969573974609375,
+      "evidence_reliability_score": 0.658136,
+      "coverage_score": 0.5,
+      "stability_score": 0.957841,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 309983273,
+      "fraud_probability": 0.8881099820137024,
+      "evidence_reliability_score": 0.930769,
+      "coverage_score": 1.0,
+      "stability_score": 0.951921,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 309983278,
+      "fraud_probability": 0.8296099901199341,
+      "evidence_reliability_score": 0.871722,
+      "coverage_score": 1.0,
+      "stability_score": 0.804306,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 309983574,
+      "fraud_probability": 0.9103630185127258,
+      "evidence_reliability_score": 0.900333,
+      "coverage_score": 0.925,
+      "stability_score": 0.960208,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 309983580,
+      "fraud_probability": 0.9268069863319397,
+      "evidence_reliability_score": 0.739527,
+      "coverage_score": 0.65,
+      "stability_score": 0.992567,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 309984097,
+      "fraud_probability": 0.8582199811935425,
+      "evidence_reliability_score": 0.876036,
+      "coverage_score": 0.925,
+      "stability_score": 0.899464,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 309984183,
+      "fraud_probability": 0.911978006362915,
+      "evidence_reliability_score": 0.719475,
+      "coverage_score": 0.65,
+      "stability_score": 0.942437,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 309984496,
+      "fraud_probability": 0.8726670145988464,
+      "evidence_reliability_score": 0.90752,
+      "coverage_score": 0.925,
+      "stability_score": 0.978175,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 309984514,
+      "fraud_probability": 0.8343780040740967,
+      "evidence_reliability_score": 0.882503,
+      "coverage_score": 0.925,
+      "stability_score": 0.915633,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 309984770,
+      "fraud_probability": 0.8674910068511963,
+      "evidence_reliability_score": 0.678215,
+      "coverage_score": 0.65,
+      "stability_score": 0.839288,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 309984810,
+      "fraud_probability": 0.851157009601593,
+      "evidence_reliability_score": 0.709848,
+      "coverage_score": 0.65,
+      "stability_score": 0.918369,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 309985201,
+      "fraud_probability": 0.9122989773750305,
+      "evidence_reliability_score": 0.795173,
+      "coverage_score": 0.691667,
+      "stability_score": 0.959808,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 309985900,
+      "fraud_probability": 0.8417850136756897,
+      "evidence_reliability_score": 0.850269,
+      "coverage_score": 1.0,
+      "stability_score": 0.750673,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 309985912,
+      "fraud_probability": 0.9517940282821655,
+      "evidence_reliability_score": 0.895923,
+      "coverage_score": 0.925,
+      "stability_score": 0.949181,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 309986174,
+      "fraud_probability": 0.9614580273628235,
+      "evidence_reliability_score": 0.732831,
+      "coverage_score": 0.65,
+      "stability_score": 0.975827,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 309987464,
+      "fraud_probability": 0.8707330226898193,
+      "evidence_reliability_score": 0.693293,
+      "coverage_score": 0.65,
+      "stability_score": 0.876982,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 309987468,
+      "fraud_probability": 0.8382350206375122,
+      "evidence_reliability_score": 0.637124,
+      "coverage_score": 0.533333,
+      "stability_score": 0.867811,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 309988547,
+      "fraud_probability": 0.8872529864311218,
+      "evidence_reliability_score": 0.934372,
+      "coverage_score": 1.0,
+      "stability_score": 0.96093,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 309990679,
+      "fraud_probability": 0.9017189741134644,
+      "evidence_reliability_score": 0.731324,
+      "coverage_score": 0.65,
+      "stability_score": 0.97206,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 309990682,
+      "fraud_probability": 0.9442600011825562,
+      "evidence_reliability_score": 0.905458,
+      "coverage_score": 0.925,
+      "stability_score": 0.97302,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 309991445,
+      "fraud_probability": 0.8976370096206665,
+      "evidence_reliability_score": 0.879944,
+      "coverage_score": 0.925,
+      "stability_score": 0.909236,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 309991458,
+      "fraud_probability": 0.9083769917488098,
+      "evidence_reliability_score": 0.934348,
+      "coverage_score": 1.0,
+      "stability_score": 0.960869,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 309991467,
+      "fraud_probability": 0.9397990107536316,
+      "evidence_reliability_score": 0.927867,
+      "coverage_score": 1.0,
+      "stability_score": 0.944666,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 309993624,
+      "fraud_probability": 0.9118499755859375,
+      "evidence_reliability_score": 0.734306,
+      "coverage_score": 0.65,
+      "stability_score": 0.979515,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 309993983,
+      "fraud_probability": 0.8904420137405396,
+      "evidence_reliability_score": 0.653385,
+      "coverage_score": 0.533333,
+      "stability_score": 0.908462,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 309994501,
+      "fraud_probability": 0.9390320181846619,
+      "evidence_reliability_score": 0.916831,
+      "coverage_score": 0.95,
+      "stability_score": 0.973326,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 309994503,
+      "fraud_probability": 0.9560179710388184,
+      "evidence_reliability_score": 0.833398,
+      "coverage_score": 0.766667,
+      "stability_score": 0.970995,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 309994506,
+      "fraud_probability": 0.8592979907989502,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 310048958,
+      "fraud_probability": 0.9861329793930054,
+      "evidence_reliability_score": 0.852314,
+      "coverage_score": 0.9,
+      "stability_score": 0.993284,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 310054419,
+      "fraud_probability": 0.9204689860343933,
+      "evidence_reliability_score": 0.890066,
+      "coverage_score": 1.0,
+      "stability_score": 0.975164,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 310055285,
+      "fraud_probability": 0.9026380181312561,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 310068795,
+      "fraud_probability": 0.8971899747848511,
+      "evidence_reliability_score": 0.769259,
+      "coverage_score": 0.8,
+      "stability_score": 0.898148,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 310071035,
+      "fraud_probability": 0.9156489968299866,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 310073612,
+      "fraud_probability": 0.8826339840888977,
+      "evidence_reliability_score": 0.790886,
+      "coverage_score": 0.925,
+      "stability_score": 0.68659,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 310073616,
+      "fraud_probability": 0.9634850025177002,
+      "evidence_reliability_score": 0.89931,
+      "coverage_score": 1.0,
+      "stability_score": 0.998275,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 310075149,
+      "fraud_probability": 0.9847210049629211,
+      "evidence_reliability_score": 0.884524,
+      "coverage_score": 1.0,
+      "stability_score": 0.961309,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 310075151,
+      "fraud_probability": 0.9712389707565308,
+      "evidence_reliability_score": 0.917258,
+      "coverage_score": 0.94,
+      "stability_score": 0.985645,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 310075518,
+      "fraud_probability": 0.9832649827003479,
+      "evidence_reliability_score": 0.818135,
+      "coverage_score": 0.85,
+      "stability_score": 0.964087,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 310075977,
+      "fraud_probability": 0.9924870133399963,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "licit"
+    },
+    {
+      "tx_id": 310076143,
+      "fraud_probability": 0.8260210156440735,
+      "evidence_reliability_score": 0.728521,
+      "coverage_score": 0.901,
+      "stability_score": 0.557677,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 310076146,
+      "fraud_probability": 0.9603099822998047,
+      "evidence_reliability_score": 0.740885,
+      "coverage_score": 0.65,
+      "stability_score": 0.995962,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 310082612,
+      "fraud_probability": 0.8428940176963806,
+      "evidence_reliability_score": 0.741432,
+      "coverage_score": 0.925,
+      "stability_score": 0.687956,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 310082628,
+      "fraud_probability": 0.9684829711914062,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 310082661,
+      "fraud_probability": 0.8648539781570435,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 310082668,
+      "fraud_probability": 0.9430559873580933,
+      "evidence_reliability_score": 0.919514,
+      "coverage_score": 0.909167,
+      "stability_score": 0.900972,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 310082683,
+      "fraud_probability": 0.8323630094528198,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 310091673,
+      "fraud_probability": 0.93163001537323,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 310092126,
+      "fraud_probability": 0.8309850096702576,
+      "evidence_reliability_score": 0.758312,
+      "coverage_score": 1.0,
+      "stability_score": 0.645781,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 310092769,
+      "fraud_probability": 0.8687959909439087,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 310097094,
+      "fraud_probability": 0.8655740022659302,
+      "evidence_reliability_score": 0.874565,
+      "coverage_score": 1.0,
+      "stability_score": 0.936412,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 310097360,
+      "fraud_probability": 0.8702600002288818,
+      "evidence_reliability_score": 0.896711,
+      "coverage_score": 1.0,
+      "stability_score": 0.991778,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 310099266,
+      "fraud_probability": 0.8793359994888306,
+      "evidence_reliability_score": 0.710268,
+      "coverage_score": 0.65,
+      "stability_score": 0.919421,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 310099921,
+      "fraud_probability": 0.9771320223808289,
+      "evidence_reliability_score": 0.85325,
+      "coverage_score": 0.9,
+      "stability_score": 0.995624,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 310103100,
+      "fraud_probability": 0.8768140077590942,
+      "evidence_reliability_score": 0.725261,
+      "coverage_score": 0.65,
+      "stability_score": 0.956903,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 310104031,
+      "fraud_probability": 0.9606419801712036,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 310107922,
+      "fraud_probability": 0.9288370013237,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 310109574,
+      "fraud_probability": 0.8386560082435608,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 310109656,
+      "fraud_probability": 0.8587459921836853,
+      "evidence_reliability_score": 0.770283,
+      "coverage_score": 0.925,
+      "stability_score": 0.760083,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 310111327,
+      "fraud_probability": 0.8855410218238831,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 310117617,
+      "fraud_probability": 0.9712200164794922,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 310118840,
+      "fraud_probability": 0.8466359972953796,
+      "evidence_reliability_score": 0.59115,
+      "coverage_score": 0.65,
+      "stability_score": 0.621626,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 310121373,
+      "fraud_probability": 0.8792799711227417,
+      "evidence_reliability_score": 0.966563,
+      "coverage_score": 0.966667,
+      "stability_score": 0.953906,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 310121600,
+      "fraud_probability": 0.8823040127754211,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 310125783,
+      "fraud_probability": 0.8255829811096191,
+      "evidence_reliability_score": 0.681555,
+      "coverage_score": 1.0,
+      "stability_score": 0.328888,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 310126532,
+      "fraud_probability": 0.8853690028190613,
+      "evidence_reliability_score": 0.740831,
+      "coverage_score": 0.65,
+      "stability_score": 0.995827,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 310126535,
+      "fraud_probability": 0.8823149800300598,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 310127052,
+      "fraud_probability": 0.8547580242156982,
+      "evidence_reliability_score": 0.713373,
+      "coverage_score": 0.65,
+      "stability_score": 0.927182,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 310142687,
+      "fraud_probability": 0.8739740252494812,
+      "evidence_reliability_score": 0.720642,
+      "coverage_score": 0.65,
+      "stability_score": 0.945355,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 310146185,
+      "fraud_probability": 0.9310889840126038,
+      "evidence_reliability_score": 0.873019,
+      "coverage_score": 1.0,
+      "stability_score": 0.932548,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 310150567,
+      "fraud_probability": 0.9178940057754517,
+      "evidence_reliability_score": 0.717841,
+      "coverage_score": 0.65,
+      "stability_score": 0.938352,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 310153963,
+      "fraud_probability": 0.975417971611023,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 310405193,
+      "fraud_probability": 0.914035975933075,
+      "evidence_reliability_score": 0.800862,
+      "coverage_score": 0.766667,
+      "stability_score": 0.889654,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 310405206,
+      "fraud_probability": 0.9191640019416809,
+      "evidence_reliability_score": 0.917063,
+      "coverage_score": 1.0,
+      "stability_score": 0.917657,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 310406561,
+      "fraud_probability": 0.9140700101852417,
+      "evidence_reliability_score": 0.9082,
+      "coverage_score": 0.966667,
+      "stability_score": 0.808001,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 310406562,
+      "fraud_probability": 0.8826900124549866,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 310407981,
+      "fraud_probability": 0.9064149856567383,
+      "evidence_reliability_score": 0.86829,
+      "coverage_score": 1.0,
+      "stability_score": 0.920724,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 310410659,
+      "fraud_probability": 0.9579330086708069,
+      "evidence_reliability_score": 0.899051,
+      "coverage_score": 1.0,
+      "stability_score": 0.997627,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 310411971,
+      "fraud_probability": 0.9887059926986694,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 310411978,
+      "fraud_probability": 0.9080529808998108,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 310422573,
+      "fraud_probability": 0.9494810104370117,
+      "evidence_reliability_score": 0.879296,
+      "coverage_score": 1.0,
+      "stability_score": 0.948241,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 310422576,
+      "fraud_probability": 0.8964909911155701,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 310422606,
+      "fraud_probability": 0.9369180202484131,
+      "evidence_reliability_score": 0.86957,
+      "coverage_score": 1.0,
+      "stability_score": 0.923926,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 310422885,
+      "fraud_probability": 0.9361439943313599,
+      "evidence_reliability_score": 0.883219,
+      "coverage_score": 1.0,
+      "stability_score": 0.958047,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 310425088,
+      "fraud_probability": 0.9872310161590576,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 310428028,
+      "fraud_probability": 0.9240790009498596,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 310429851,
+      "fraud_probability": 0.8684340119361877,
+      "evidence_reliability_score": 0.923249,
+      "coverage_score": 1.0,
+      "stability_score": 0.933122,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 310432097,
+      "fraud_probability": 0.9426440000534058,
+      "evidence_reliability_score": 0.596125,
+      "coverage_score": 0.5,
+      "stability_score": 0.802811,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 310434138,
+      "fraud_probability": 0.9161059856414795,
+      "evidence_reliability_score": 0.845012,
+      "coverage_score": 0.9,
+      "stability_score": 0.975029,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 310434141,
+      "fraud_probability": 0.9272260069847107,
+      "evidence_reliability_score": 0.826074,
+      "coverage_score": 0.766667,
+      "stability_score": 0.952685,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 310434168,
+      "fraud_probability": 0.9475849866867065,
+      "evidence_reliability_score": 0.877344,
+      "coverage_score": 1.0,
+      "stability_score": 0.94336,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 310434784,
+      "fraud_probability": 0.8926839828491211,
+      "evidence_reliability_score": 0.890156,
+      "coverage_score": 1.0,
+      "stability_score": 0.975391,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 310435032,
+      "fraud_probability": 0.9726510047912598,
+      "evidence_reliability_score": 0.66859,
+      "coverage_score": 0.5,
+      "stability_score": 0.983976,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 310442298,
+      "fraud_probability": 0.8828359842300415,
+      "evidence_reliability_score": 0.595507,
+      "coverage_score": 0.65,
+      "stability_score": 0.632517,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 310444501,
+      "fraud_probability": 0.9031370282173157,
+      "evidence_reliability_score": 0.4,
+      "coverage_score": 0.0,
+      "stability_score": 1.0,
+      "quadrant": "high_risk_low_reliability",
+      "true_label": "unknown"
+    },
+    {
+      "tx_id": 310445612,
+      "fraud_probability": 0.9153710007667542,
+      "evidence_reliability_score": 0.597859,
+      "coverage_score": 0.383333,
+      "stability_score": 0.938397,
+      "quadrant": "high_risk_high_reliability",
+      "true_label": "unknown"
+    }
+  ],
+  "total_pipeline_seconds": 98.71,
+  "figures": {
+    "risk_vs_reliability": "C:\\Users\\asus\\OneDrive\\Desktop\\Graph Project Data Engineering\\reports\\figures\\reliability_vs_risk_scatter.png",
+    "calibration_curve": "C:\\Users\\asus\\OneDrive\\Desktop\\Graph Project Data Engineering\\reports\\figures\\reliability_calibration_curve.png",
+    "missingness_comparison": "C:\\Users\\asus\\OneDrive\\Desktop\\Graph Project Data Engineering\\reports\\figures\\reliability_missingness_comparison.png"
+  }
+}

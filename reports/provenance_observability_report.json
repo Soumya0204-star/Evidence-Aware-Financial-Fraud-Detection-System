@@ -1,0 +1,1150 @@
+{
+  "generated_at": "2026-12-07T04:55:16.221583+00:00",
+  "random_seed": 42,
+  "disclosure": {
+    "is_simulated": true,
+    "dataset_source": "Elliptic Bitcoin Transaction Dataset",
+    "note": "All edge observability states (Observed, Missing, Delayed, Unverified), arrival delays, sources, and verification flags are controlled experimental simulations. The Elliptic dataset does not contain real bank evidence provenance."
+  },
+  "active_scenario": {
+    "mechanism": "selective_regional",
+    "missing_rate": 0.2,
+    "observed_edge_count": 187484,
+    "reference_edge_count": 234355,
+    "ledger_summary": {
+      "total_reference_edges": 234355,
+      "observed": 187484,
+      "missing": 23360,
+      "delayed": 9328,
+      "unverified": 14183,
+      "state_counts": {
+        "observed": 187484,
+        "missing": 23360,
+        "delayed": 9328,
+        "unverified": 14183
+      },
+      "observed_edges_in_view": 187484,
+      "hidden_edges_count": 46871,
+      "non_observed_total": 46871,
+      "observed_rate": 0.8,
+      "non_observed_rate": 0.2,
+      "effective_missing_rate": 0.2,
+      "is_simulated": true
+    }
+  },
+  "benchmark": {
+    "models_evaluated": [
+      "gat",
+      "graphsage"
+    ],
+    "test_labeled_nodes": 6687,
+    "reference_baseline": {
+      "structure": {
+        "num_nodes": 203769,
+        "edge_count": 234355,
+        "edge_retention_rate": 1.0,
+        "wcc_count": 49,
+        "largest_wcc_size": 7880,
+        "largest_wcc_share": 0.038671,
+        "isolated_nodes": 0,
+        "mean_total_degree": 2.3002,
+        "density": 5.644170528459417e-06
+      },
+      "models": {
+        "graphsage": {
+          "display_name": "GraphSAGE",
+          "threshold": 0.8585,
+          "pr_auc": 0.056,
+          "roc_auc": 0.7164,
+          "f1": 0.049,
+          "precision": 0.0374,
+          "recall": 0.071,
+          "mean_abs_prob_shift": 0.0,
+          "p95_abs_prob_shift": 0.0,
+          "max_abs_prob_shift": 0.0,
+          "prediction_flip_rate": 0.0,
+          "prediction_flip_count": 0,
+          "test_illicit_flip_count": 0
+        },
+        "gat": {
+          "display_name": "GAT",
+          "threshold": 0.8206,
+          "pr_auc": 0.0485,
+          "roc_auc": 0.7131,
+          "f1": 0.0479,
+          "precision": 0.0379,
+          "recall": 0.0651,
+          "mean_abs_prob_shift": 0.0,
+          "p95_abs_prob_shift": 0.0,
+          "max_abs_prob_shift": 0.0,
+          "prediction_flip_rate": 0.0,
+          "prediction_flip_count": 0,
+          "test_illicit_flip_count": 0
+        }
+      }
+    },
+    "conditions": [
+      {
+        "condition_id": "random_0pct",
+        "mechanism": "random",
+        "missing_rate": 0.0,
+        "missing_pct": 0,
+        "is_reference": true,
+        "ledger_summary": {
+          "total_reference_edges": 234355,
+          "observed": 234355,
+          "missing": 0,
+          "delayed": 0,
+          "unverified": 0,
+          "state_counts": {
+            "observed": 234355,
+            "missing": 0,
+            "delayed": 0,
+            "unverified": 0
+          },
+          "observed_edges_in_view": 234355,
+          "hidden_edges_count": 0,
+          "non_observed_total": 0,
+          "observed_rate": 1.0,
+          "non_observed_rate": 0.0,
+          "effective_missing_rate": 0.0,
+          "is_simulated": true
+        },
+        "structure": {
+          "num_nodes": 203769,
+          "edge_count": 234355,
+          "edge_retention_rate": 1.0,
+          "wcc_count": 49,
+          "largest_wcc_size": 7880,
+          "largest_wcc_share": 0.038671,
+          "isolated_nodes": 0,
+          "mean_total_degree": 2.3002,
+          "density": 5.644170528459417e-06
+        },
+        "models": {
+          "graphsage": {
+            "display_name": "GraphSAGE",
+            "threshold": 0.8585,
+            "pr_auc": 0.056,
+            "roc_auc": 0.7164,
+            "f1": 0.049,
+            "precision": 0.0374,
+            "recall": 0.071,
+            "mean_abs_prob_shift": 0.0,
+            "p95_abs_prob_shift": 0.0,
+            "max_abs_prob_shift": 0.0,
+            "prediction_flip_rate": 0.0,
+            "prediction_flip_count": 0,
+            "test_illicit_flip_count": 0
+          },
+          "gat": {
+            "display_name": "GAT",
+            "threshold": 0.8206,
+            "pr_auc": 0.0485,
+            "roc_auc": 0.7131,
+            "f1": 0.0479,
+            "precision": 0.0379,
+            "recall": 0.0651,
+            "mean_abs_prob_shift": 0.0,
+            "p95_abs_prob_shift": 0.0,
+            "max_abs_prob_shift": 0.0,
+            "prediction_flip_rate": 0.0,
+            "prediction_flip_count": 0,
+            "test_illicit_flip_count": 0
+          }
+        }
+      },
+      {
+        "condition_id": "random_5pct",
+        "mechanism": "random",
+        "missing_rate": 0.05,
+        "missing_pct": 5,
+        "is_reference": false,
+        "ledger_summary": {
+          "total_reference_edges": 234355,
+          "observed": 222637,
+          "missing": 6997,
+          "delayed": 2347,
+          "unverified": 2374,
+          "state_counts": {
+            "observed": 222637,
+            "missing": 6997,
+            "delayed": 2347,
+            "unverified": 2374
+          },
+          "observed_edges_in_view": 222637,
+          "hidden_edges_count": 11718,
+          "non_observed_total": 11718,
+          "observed_rate": 0.95,
+          "non_observed_rate": 0.05,
+          "effective_missing_rate": 0.05,
+          "is_simulated": true
+        },
+        "structure": {
+          "num_nodes": 203769,
+          "edge_count": 222637,
+          "edge_retention_rate": 0.95,
+          "wcc_count": 7418,
+          "largest_wcc_size": 7225,
+          "largest_wcc_share": 0.035457,
+          "isolated_nodes": 3844,
+          "mean_total_degree": 2.1852,
+          "density": 5.361955981074093e-06
+        },
+        "models": {
+          "graphsage": {
+            "display_name": "GraphSAGE",
+            "threshold": 0.8585,
+            "pr_auc": 0.056,
+            "roc_auc": 0.7174,
+            "f1": 0.0556,
+            "precision": 0.0418,
+            "recall": 0.0828,
+            "mean_abs_prob_shift": 0.004372,
+            "p95_abs_prob_shift": 0.015124,
+            "max_abs_prob_shift": 0.698729,
+            "prediction_flip_rate": 0.00329,
+            "prediction_flip_count": 22,
+            "test_illicit_flip_count": 2
+          },
+          "gat": {
+            "display_name": "GAT",
+            "threshold": 0.8206,
+            "pr_auc": 0.0488,
+            "roc_auc": 0.7128,
+            "f1": 0.0412,
+            "precision": 0.0316,
+            "recall": 0.0592,
+            "mean_abs_prob_shift": 0.006279,
+            "p95_abs_prob_shift": 0.02411,
+            "max_abs_prob_shift": 0.709627,
+            "prediction_flip_rate": 0.005683,
+            "prediction_flip_count": 38,
+            "test_illicit_flip_count": 1
+          }
+        }
+      },
+      {
+        "condition_id": "random_10pct",
+        "mechanism": "random",
+        "missing_rate": 0.1,
+        "missing_pct": 10,
+        "is_reference": false,
+        "ledger_summary": {
+          "total_reference_edges": 234355,
+          "observed": 210919,
+          "missing": 14032,
+          "delayed": 4754,
+          "unverified": 4650,
+          "state_counts": {
+            "observed": 210919,
+            "missing": 14032,
+            "delayed": 4754,
+            "unverified": 4650
+          },
+          "observed_edges_in_view": 210919,
+          "hidden_edges_count": 23436,
+          "non_observed_total": 23436,
+          "observed_rate": 0.9,
+          "non_observed_rate": 0.1,
+          "effective_missing_rate": 0.1,
+          "is_simulated": true
+        },
+        "structure": {
+          "num_nodes": 203769,
+          "edge_count": 210919,
+          "edge_retention_rate": 0.9,
+          "wcc_count": 15336,
+          "largest_wcc_size": 6463,
+          "largest_wcc_share": 0.031717,
+          "isolated_nodes": 8079,
+          "mean_total_degree": 2.0702,
+          "density": 5.0797414336887704e-06
+        },
+        "models": {
+          "graphsage": {
+            "display_name": "GraphSAGE",
+            "threshold": 0.8585,
+            "pr_auc": 0.0532,
+            "roc_auc": 0.7138,
+            "f1": 0.0513,
+            "precision": 0.0385,
+            "recall": 0.0769,
+            "mean_abs_prob_shift": 0.006778,
+            "p95_abs_prob_shift": 0.033977,
+            "max_abs_prob_shift": 0.55549,
+            "prediction_flip_rate": 0.005832,
+            "prediction_flip_count": 39,
+            "test_illicit_flip_count": 1
+          },
+          "gat": {
+            "display_name": "GAT",
+            "threshold": 0.8206,
+            "pr_auc": 0.0496,
+            "roc_auc": 0.7137,
+            "f1": 0.0467,
+            "precision": 0.0348,
+            "recall": 0.071,
+            "mean_abs_prob_shift": 0.011891,
+            "p95_abs_prob_shift": 0.070481,
+            "max_abs_prob_shift": 0.722314,
+            "prediction_flip_rate": 0.010319,
+            "prediction_flip_count": 69,
+            "test_illicit_flip_count": 1
+          }
+        }
+      },
+      {
+        "condition_id": "random_20pct",
+        "mechanism": "random",
+        "missing_rate": 0.2,
+        "missing_pct": 20,
+        "is_reference": false,
+        "ledger_summary": {
+          "total_reference_edges": 234355,
+          "observed": 187484,
+          "missing": 28013,
+          "delayed": 9259,
+          "unverified": 9599,
+          "state_counts": {
+            "observed": 187484,
+            "missing": 28013,
+            "delayed": 9259,
+            "unverified": 9599
+          },
+          "observed_edges_in_view": 187484,
+          "hidden_edges_count": 46871,
+          "non_observed_total": 46871,
+          "observed_rate": 0.8,
+          "non_observed_rate": 0.2,
+          "effective_missing_rate": 0.2,
+          "is_simulated": true
+        },
+        "structure": {
+          "num_nodes": 203769,
+          "edge_count": 187484,
+          "edge_retention_rate": 0.8,
+          "wcc_count": 32417,
+          "largest_wcc_size": 5403,
+          "largest_wcc_share": 0.026515,
+          "isolated_nodes": 18144,
+          "mean_total_degree": 1.8402,
+          "density": 4.515336422767534e-06
+        },
+        "models": {
+          "graphsage": {
+            "display_name": "GraphSAGE",
+            "threshold": 0.8585,
+            "pr_auc": 0.0521,
+            "roc_auc": 0.7114,
+            "f1": 0.0417,
+            "precision": 0.0307,
+            "recall": 0.0651,
+            "mean_abs_prob_shift": 0.013425,
+            "p95_abs_prob_shift": 0.078025,
+            "max_abs_prob_shift": 0.646252,
+            "prediction_flip_rate": 0.009421,
+            "prediction_flip_count": 63,
+            "test_illicit_flip_count": 1
+          },
+          "gat": {
+            "display_name": "GAT",
+            "threshold": 0.8206,
+            "pr_auc": 0.0518,
+            "roc_auc": 0.7122,
+            "f1": 0.0557,
+            "precision": 0.0395,
+            "recall": 0.0947,
+            "mean_abs_prob_shift": 0.022413,
+            "p95_abs_prob_shift": 0.135507,
+            "max_abs_prob_shift": 0.71692,
+            "prediction_flip_rate": 0.020188,
+            "prediction_flip_count": 135,
+            "test_illicit_flip_count": 5
+          }
+        }
+      },
+      {
+        "condition_id": "random_40pct",
+        "mechanism": "random",
+        "missing_rate": 0.4,
+        "missing_pct": 40,
+        "is_reference": false,
+        "ledger_summary": {
+          "total_reference_edges": 234355,
+          "observed": 140613,
+          "missing": 56324,
+          "delayed": 18827,
+          "unverified": 18591,
+          "state_counts": {
+            "observed": 140613,
+            "missing": 56324,
+            "delayed": 18827,
+            "unverified": 18591
+          },
+          "observed_edges_in_view": 140613,
+          "hidden_edges_count": 93742,
+          "non_observed_total": 93742,
+          "observed_rate": 0.6,
+          "non_observed_rate": 0.4,
+          "effective_missing_rate": 0.4,
+          "is_simulated": true
+        },
+        "structure": {
+          "num_nodes": 203769,
+          "edge_count": 140613,
+          "edge_retention_rate": 0.6,
+          "wcc_count": 70684,
+          "largest_wcc_size": 3141,
+          "largest_wcc_share": 0.015415,
+          "isolated_nodes": 44753,
+          "mean_total_degree": 1.3801,
+          "density": 3.38650231707565e-06
+        },
+        "models": {
+          "graphsage": {
+            "display_name": "GraphSAGE",
+            "threshold": 0.8585,
+            "pr_auc": 0.0496,
+            "roc_auc": 0.7122,
+            "f1": 0.0494,
+            "precision": 0.0352,
+            "recall": 0.0828,
+            "mean_abs_prob_shift": 0.02424,
+            "p95_abs_prob_shift": 0.134824,
+            "max_abs_prob_shift": 0.690284,
+            "prediction_flip_rate": 0.018992,
+            "prediction_flip_count": 127,
+            "test_illicit_flip_count": 6
+          },
+          "gat": {
+            "display_name": "GAT",
+            "threshold": 0.8206,
+            "pr_auc": 0.0508,
+            "roc_auc": 0.718,
+            "f1": 0.0665,
+            "precision": 0.0446,
+            "recall": 0.1302,
+            "mean_abs_prob_shift": 0.040197,
+            "p95_abs_prob_shift": 0.226058,
+            "max_abs_prob_shift": 0.722314,
+            "prediction_flip_rate": 0.036937,
+            "prediction_flip_count": 247,
+            "test_illicit_flip_count": 15
+          }
+        }
+      },
+      {
+        "condition_id": "temporal_delay_0pct",
+        "mechanism": "temporal_delay",
+        "missing_rate": 0.0,
+        "missing_pct": 0,
+        "is_reference": true,
+        "ledger_summary": {
+          "total_reference_edges": 234355,
+          "observed": 234355,
+          "missing": 0,
+          "delayed": 0,
+          "unverified": 0,
+          "state_counts": {
+            "observed": 234355,
+            "missing": 0,
+            "delayed": 0,
+            "unverified": 0
+          },
+          "observed_edges_in_view": 234355,
+          "hidden_edges_count": 0,
+          "non_observed_total": 0,
+          "observed_rate": 1.0,
+          "non_observed_rate": 0.0,
+          "effective_missing_rate": 0.0,
+          "is_simulated": true
+        },
+        "structure": {
+          "num_nodes": 203769,
+          "edge_count": 234355,
+          "edge_retention_rate": 1.0,
+          "wcc_count": 49,
+          "largest_wcc_size": 7880,
+          "largest_wcc_share": 0.038671,
+          "isolated_nodes": 0,
+          "mean_total_degree": 2.3002,
+          "density": 5.644170528459417e-06
+        },
+        "models": {
+          "graphsage": {
+            "display_name": "GraphSAGE",
+            "threshold": 0.8585,
+            "pr_auc": 0.056,
+            "roc_auc": 0.7164,
+            "f1": 0.049,
+            "precision": 0.0374,
+            "recall": 0.071,
+            "mean_abs_prob_shift": 0.0,
+            "p95_abs_prob_shift": 0.0,
+            "max_abs_prob_shift": 0.0,
+            "prediction_flip_rate": 0.0,
+            "prediction_flip_count": 0,
+            "test_illicit_flip_count": 0
+          },
+          "gat": {
+            "display_name": "GAT",
+            "threshold": 0.8206,
+            "pr_auc": 0.0485,
+            "roc_auc": 0.7131,
+            "f1": 0.0479,
+            "precision": 0.0379,
+            "recall": 0.0651,
+            "mean_abs_prob_shift": 0.0,
+            "p95_abs_prob_shift": 0.0,
+            "max_abs_prob_shift": 0.0,
+            "prediction_flip_rate": 0.0,
+            "prediction_flip_count": 0,
+            "test_illicit_flip_count": 0
+          }
+        }
+      },
+      {
+        "condition_id": "temporal_delay_5pct",
+        "mechanism": "temporal_delay",
+        "missing_rate": 0.05,
+        "missing_pct": 5,
+        "is_reference": false,
+        "ledger_summary": {
+          "total_reference_edges": 234355,
+          "observed": 222637,
+          "missing": 2331,
+          "delayed": 7603,
+          "unverified": 1784,
+          "state_counts": {
+            "observed": 222637,
+            "missing": 2331,
+            "delayed": 7603,
+            "unverified": 1784
+          },
+          "observed_edges_in_view": 222637,
+          "hidden_edges_count": 11718,
+          "non_observed_total": 11718,
+          "observed_rate": 0.95,
+          "non_observed_rate": 0.05,
+          "effective_missing_rate": 0.05,
+          "is_simulated": true
+        },
+        "structure": {
+          "num_nodes": 203769,
+          "edge_count": 222637,
+          "edge_retention_rate": 0.95,
+          "wcc_count": 7878,
+          "largest_wcc_size": 7636,
+          "largest_wcc_share": 0.037474,
+          "isolated_nodes": 4307,
+          "mean_total_degree": 2.1852,
+          "density": 5.361955981074093e-06
+        },
+        "models": {
+          "graphsage": {
+            "display_name": "GraphSAGE",
+            "threshold": 0.8585,
+            "pr_auc": 0.0514,
+            "roc_auc": 0.7087,
+            "f1": 0.0474,
+            "precision": 0.0356,
+            "recall": 0.071,
+            "mean_abs_prob_shift": 0.009058,
+            "p95_abs_prob_shift": 0.045635,
+            "max_abs_prob_shift": 0.740543,
+            "prediction_flip_rate": 0.007477,
+            "prediction_flip_count": 50,
+            "test_illicit_flip_count": 0
+          },
+          "gat": {
+            "display_name": "GAT",
+            "threshold": 0.8206,
+            "pr_auc": 0.0502,
+            "roc_auc": 0.7094,
+            "f1": 0.042,
+            "precision": 0.031,
+            "recall": 0.0651,
+            "mean_abs_prob_shift": 0.014666,
+            "p95_abs_prob_shift": 0.083818,
+            "max_abs_prob_shift": 0.656021,
+            "prediction_flip_rate": 0.011814,
+            "prediction_flip_count": 79,
+            "test_illicit_flip_count": 2
+          }
+        }
+      },
+      {
+        "condition_id": "temporal_delay_10pct",
+        "mechanism": "temporal_delay",
+        "missing_rate": 0.1,
+        "missing_pct": 10,
+        "is_reference": false,
+        "ledger_summary": {
+          "total_reference_edges": 234355,
+          "observed": 210919,
+          "missing": 4689,
+          "delayed": 15295,
+          "unverified": 3452,
+          "state_counts": {
+            "observed": 210919,
+            "missing": 4689,
+            "delayed": 15295,
+            "unverified": 3452
+          },
+          "observed_edges_in_view": 210919,
+          "hidden_edges_count": 23436,
+          "non_observed_total": 23436,
+          "observed_rate": 0.9,
+          "non_observed_rate": 0.1,
+          "effective_missing_rate": 0.1,
+          "is_simulated": true
+        },
+        "structure": {
+          "num_nodes": 203769,
+          "edge_count": 210919,
+          "edge_retention_rate": 0.9,
+          "wcc_count": 16513,
+          "largest_wcc_size": 7624,
+          "largest_wcc_share": 0.037415,
+          "isolated_nodes": 9361,
+          "mean_total_degree": 2.0702,
+          "density": 5.0797414336887704e-06
+        },
+        "models": {
+          "graphsage": {
+            "display_name": "GraphSAGE",
+            "threshold": 0.8585,
+            "pr_auc": 0.0513,
+            "roc_auc": 0.7117,
+            "f1": 0.0385,
+            "precision": 0.0286,
+            "recall": 0.0592,
+            "mean_abs_prob_shift": 0.015011,
+            "p95_abs_prob_shift": 0.085957,
+            "max_abs_prob_shift": 0.583106,
+            "prediction_flip_rate": 0.008823,
+            "prediction_flip_count": 59,
+            "test_illicit_flip_count": 2
+          },
+          "gat": {
+            "display_name": "GAT",
+            "threshold": 0.8206,
+            "pr_auc": 0.0479,
+            "roc_auc": 0.7087,
+            "f1": 0.0624,
+            "precision": 0.0441,
+            "recall": 0.1065,
+            "mean_abs_prob_shift": 0.024422,
+            "p95_abs_prob_shift": 0.145022,
+            "max_abs_prob_shift": 0.656987,
+            "prediction_flip_rate": 0.020039,
+            "prediction_flip_count": 134,
+            "test_illicit_flip_count": 7
+          }
+        }
+      },
+      {
+        "condition_id": "temporal_delay_20pct",
+        "mechanism": "temporal_delay",
+        "missing_rate": 0.2,
+        "missing_pct": 20,
+        "is_reference": false,
+        "ledger_summary": {
+          "total_reference_edges": 234355,
+          "observed": 187484,
+          "missing": 9455,
+          "delayed": 30587,
+          "unverified": 6829,
+          "state_counts": {
+            "observed": 187484,
+            "missing": 9455,
+            "delayed": 30587,
+            "unverified": 6829
+          },
+          "observed_edges_in_view": 187484,
+          "hidden_edges_count": 46871,
+          "non_observed_total": 46871,
+          "observed_rate": 0.8,
+          "non_observed_rate": 0.2,
+          "effective_missing_rate": 0.2,
+          "is_simulated": true
+        },
+        "structure": {
+          "num_nodes": 203769,
+          "edge_count": 187484,
+          "edge_retention_rate": 0.8,
+          "wcc_count": 34825,
+          "largest_wcc_size": 7397,
+          "largest_wcc_share": 0.036301,
+          "isolated_nodes": 21844,
+          "mean_total_degree": 1.8402,
+          "density": 4.515336422767534e-06
+        },
+        "models": {
+          "graphsage": {
+            "display_name": "GraphSAGE",
+            "threshold": 0.8585,
+            "pr_auc": 0.0496,
+            "roc_auc": 0.7087,
+            "f1": 0.042,
+            "precision": 0.0299,
+            "recall": 0.071,
+            "mean_abs_prob_shift": 0.027611,
+            "p95_abs_prob_shift": 0.14775,
+            "max_abs_prob_shift": 0.730969,
+            "prediction_flip_rate": 0.021385,
+            "prediction_flip_count": 143,
+            "test_illicit_flip_count": 4
+          },
+          "gat": {
+            "display_name": "GAT",
+            "threshold": 0.8206,
+            "pr_auc": 0.0502,
+            "roc_auc": 0.7133,
+            "f1": 0.0538,
+            "precision": 0.0354,
+            "recall": 0.1124,
+            "mean_abs_prob_shift": 0.045099,
+            "p95_abs_prob_shift": 0.243236,
+            "max_abs_prob_shift": 0.749616,
+            "prediction_flip_rate": 0.042321,
+            "prediction_flip_count": 283,
+            "test_illicit_flip_count": 10
+          }
+        }
+      },
+      {
+        "condition_id": "temporal_delay_40pct",
+        "mechanism": "temporal_delay",
+        "missing_rate": 0.4,
+        "missing_pct": 40,
+        "is_reference": false,
+        "ledger_summary": {
+          "total_reference_edges": 234355,
+          "observed": 140613,
+          "missing": 18729,
+          "delayed": 60854,
+          "unverified": 14159,
+          "state_counts": {
+            "observed": 140613,
+            "missing": 18729,
+            "delayed": 60854,
+            "unverified": 14159
+          },
+          "observed_edges_in_view": 140613,
+          "hidden_edges_count": 93742,
+          "non_observed_total": 93742,
+          "observed_rate": 0.6,
+          "non_observed_rate": 0.4,
+          "effective_missing_rate": 0.4,
+          "is_simulated": true
+        },
+        "structure": {
+          "num_nodes": 203769,
+          "edge_count": 140613,
+          "edge_retention_rate": 0.6,
+          "wcc_count": 75297,
+          "largest_wcc_size": 6697,
+          "largest_wcc_share": 0.032866,
+          "isolated_nodes": 55718,
+          "mean_total_degree": 1.3801,
+          "density": 3.38650231707565e-06
+        },
+        "models": {
+          "graphsage": {
+            "display_name": "GraphSAGE",
+            "threshold": 0.8585,
+            "pr_auc": 0.0465,
+            "roc_auc": 0.6966,
+            "f1": 0.0387,
+            "precision": 0.0258,
+            "recall": 0.0769,
+            "mean_abs_prob_shift": 0.04204,
+            "p95_abs_prob_shift": 0.200595,
+            "max_abs_prob_shift": 0.754254,
+            "prediction_flip_rate": 0.034395,
+            "prediction_flip_count": 230,
+            "test_illicit_flip_count": 7
+          },
+          "gat": {
+            "display_name": "GAT",
+            "threshold": 0.8206,
+            "pr_auc": 0.0482,
+            "roc_auc": 0.7172,
+            "f1": 0.0566,
+            "precision": 0.0347,
+            "recall": 0.1538,
+            "mean_abs_prob_shift": 0.072248,
+            "p95_abs_prob_shift": 0.351739,
+            "max_abs_prob_shift": 0.735788,
+            "prediction_flip_rate": 0.074921,
+            "prediction_flip_count": 501,
+            "test_illicit_flip_count": 19
+          }
+        }
+      },
+      {
+        "condition_id": "selective_regional_0pct",
+        "mechanism": "selective_regional",
+        "missing_rate": 0.0,
+        "missing_pct": 0,
+        "is_reference": true,
+        "ledger_summary": {
+          "total_reference_edges": 234355,
+          "observed": 234355,
+          "missing": 0,
+          "delayed": 0,
+          "unverified": 0,
+          "state_counts": {
+            "observed": 234355,
+            "missing": 0,
+            "delayed": 0,
+            "unverified": 0
+          },
+          "observed_edges_in_view": 234355,
+          "hidden_edges_count": 0,
+          "non_observed_total": 0,
+          "observed_rate": 1.0,
+          "non_observed_rate": 0.0,
+          "effective_missing_rate": 0.0,
+          "is_simulated": true
+        },
+        "structure": {
+          "num_nodes": 203769,
+          "edge_count": 234355,
+          "edge_retention_rate": 1.0,
+          "wcc_count": 49,
+          "largest_wcc_size": 7880,
+          "largest_wcc_share": 0.038671,
+          "isolated_nodes": 0,
+          "mean_total_degree": 2.3002,
+          "density": 5.644170528459417e-06
+        },
+        "models": {
+          "graphsage": {
+            "display_name": "GraphSAGE",
+            "threshold": 0.8585,
+            "pr_auc": 0.056,
+            "roc_auc": 0.7164,
+            "f1": 0.049,
+            "precision": 0.0374,
+            "recall": 0.071,
+            "mean_abs_prob_shift": 0.0,
+            "p95_abs_prob_shift": 0.0,
+            "max_abs_prob_shift": 0.0,
+            "prediction_flip_rate": 0.0,
+            "prediction_flip_count": 0,
+            "test_illicit_flip_count": 0
+          },
+          "gat": {
+            "display_name": "GAT",
+            "threshold": 0.8206,
+            "pr_auc": 0.0485,
+            "roc_auc": 0.7131,
+            "f1": 0.0479,
+            "precision": 0.0379,
+            "recall": 0.0651,
+            "mean_abs_prob_shift": 0.0,
+            "p95_abs_prob_shift": 0.0,
+            "max_abs_prob_shift": 0.0,
+            "prediction_flip_rate": 0.0,
+            "prediction_flip_count": 0,
+            "test_illicit_flip_count": 0
+          }
+        }
+      },
+      {
+        "condition_id": "selective_regional_5pct",
+        "mechanism": "selective_regional",
+        "missing_rate": 0.05,
+        "missing_pct": 5,
+        "is_reference": false,
+        "ledger_summary": {
+          "total_reference_edges": 234355,
+          "observed": 222637,
+          "missing": 5900,
+          "delayed": 2320,
+          "unverified": 3498,
+          "state_counts": {
+            "observed": 222637,
+            "missing": 5900,
+            "delayed": 2320,
+            "unverified": 3498
+          },
+          "observed_edges_in_view": 222637,
+          "hidden_edges_count": 11718,
+          "non_observed_total": 11718,
+          "observed_rate": 0.95,
+          "non_observed_rate": 0.05,
+          "effective_missing_rate": 0.05,
+          "is_simulated": true
+        },
+        "structure": {
+          "num_nodes": 203769,
+          "edge_count": 222637,
+          "edge_retention_rate": 0.95,
+          "wcc_count": 7295,
+          "largest_wcc_size": 7329,
+          "largest_wcc_share": 0.035967,
+          "isolated_nodes": 3911,
+          "mean_total_degree": 2.1852,
+          "density": 5.361955981074093e-06
+        },
+        "models": {
+          "graphsage": {
+            "display_name": "GraphSAGE",
+            "threshold": 0.8585,
+            "pr_auc": 0.0552,
+            "roc_auc": 0.714,
+            "f1": 0.0472,
+            "precision": 0.0354,
+            "recall": 0.071,
+            "mean_abs_prob_shift": 0.004826,
+            "p95_abs_prob_shift": 0.016976,
+            "max_abs_prob_shift": 0.740543,
+            "prediction_flip_rate": 0.003888,
+            "prediction_flip_count": 26,
+            "test_illicit_flip_count": 0
+          },
+          "gat": {
+            "display_name": "GAT",
+            "threshold": 0.8206,
+            "pr_auc": 0.0476,
+            "roc_auc": 0.7117,
+            "f1": 0.0442,
+            "precision": 0.0334,
+            "recall": 0.0651,
+            "mean_abs_prob_shift": 0.007392,
+            "p95_abs_prob_shift": 0.031488,
+            "max_abs_prob_shift": 0.635849,
+            "prediction_flip_rate": 0.006729,
+            "prediction_flip_count": 45,
+            "test_illicit_flip_count": 0
+          }
+        }
+      },
+      {
+        "condition_id": "selective_regional_10pct",
+        "mechanism": "selective_regional",
+        "missing_rate": 0.1,
+        "missing_pct": 10,
+        "is_reference": false,
+        "ledger_summary": {
+          "total_reference_edges": 234355,
+          "observed": 210919,
+          "missing": 11744,
+          "delayed": 4723,
+          "unverified": 6969,
+          "state_counts": {
+            "observed": 210919,
+            "missing": 11744,
+            "delayed": 4723,
+            "unverified": 6969
+          },
+          "observed_edges_in_view": 210919,
+          "hidden_edges_count": 23436,
+          "non_observed_total": 23436,
+          "observed_rate": 0.9,
+          "non_observed_rate": 0.1,
+          "effective_missing_rate": 0.1,
+          "is_simulated": true
+        },
+        "structure": {
+          "num_nodes": 203769,
+          "edge_count": 210919,
+          "edge_retention_rate": 0.9,
+          "wcc_count": 15051,
+          "largest_wcc_size": 6921,
+          "largest_wcc_share": 0.033965,
+          "isolated_nodes": 8108,
+          "mean_total_degree": 2.0702,
+          "density": 5.0797414336887704e-06
+        },
+        "models": {
+          "graphsage": {
+            "display_name": "GraphSAGE",
+            "threshold": 0.8585,
+            "pr_auc": 0.0532,
+            "roc_auc": 0.7123,
+            "f1": 0.0472,
+            "precision": 0.0354,
+            "recall": 0.071,
+            "mean_abs_prob_shift": 0.008387,
+            "p95_abs_prob_shift": 0.041022,
+            "max_abs_prob_shift": 0.55549,
+            "prediction_flip_rate": 0.00658,
+            "prediction_flip_count": 44,
+            "test_illicit_flip_count": 0
+          },
+          "gat": {
+            "display_name": "GAT",
+            "threshold": 0.8206,
+            "pr_auc": 0.0484,
+            "roc_auc": 0.7177,
+            "f1": 0.0458,
+            "precision": 0.0338,
+            "recall": 0.071,
+            "mean_abs_prob_shift": 0.013091,
+            "p95_abs_prob_shift": 0.07336,
+            "max_abs_prob_shift": 0.646652,
+            "prediction_flip_rate": 0.010917,
+            "prediction_flip_count": 73,
+            "test_illicit_flip_count": 1
+          }
+        }
+      },
+      {
+        "condition_id": "selective_regional_20pct",
+        "mechanism": "selective_regional",
+        "missing_rate": 0.2,
+        "missing_pct": 20,
+        "is_reference": false,
+        "ledger_summary": {
+          "total_reference_edges": 234355,
+          "observed": 187484,
+          "missing": 23387,
+          "delayed": 9399,
+          "unverified": 14085,
+          "state_counts": {
+            "observed": 187484,
+            "missing": 23387,
+            "delayed": 9399,
+            "unverified": 14085
+          },
+          "observed_edges_in_view": 187484,
+          "hidden_edges_count": 46871,
+          "non_observed_total": 46871,
+          "observed_rate": 0.8,
+          "non_observed_rate": 0.2,
+          "effective_missing_rate": 0.2,
+          "is_simulated": true
+        },
+        "structure": {
+          "num_nodes": 203769,
+          "edge_count": 187484,
+          "edge_retention_rate": 0.8,
+          "wcc_count": 31812,
+          "largest_wcc_size": 5843,
+          "largest_wcc_share": 0.028675,
+          "isolated_nodes": 18110,
+          "mean_total_degree": 1.8402,
+          "density": 4.515336422767534e-06
+        },
+        "models": {
+          "graphsage": {
+            "display_name": "GraphSAGE",
+            "threshold": 0.8585,
+            "pr_auc": 0.0519,
+            "roc_auc": 0.7107,
+            "f1": 0.044,
+            "precision": 0.0319,
+            "recall": 0.071,
+            "mean_abs_prob_shift": 0.015229,
+            "p95_abs_prob_shift": 0.088215,
+            "max_abs_prob_shift": 0.699757,
+            "prediction_flip_rate": 0.01301,
+            "prediction_flip_count": 87,
+            "test_illicit_flip_count": 0
+          },
+          "gat": {
+            "display_name": "GAT",
+            "threshold": 0.8206,
+            "pr_auc": 0.0493,
+            "roc_auc": 0.7273,
+            "f1": 0.041,
+            "precision": 0.0288,
+            "recall": 0.071,
+            "mean_abs_prob_shift": 0.023733,
+            "p95_abs_prob_shift": 0.140845,
+            "max_abs_prob_shift": 0.707049,
+            "prediction_flip_rate": 0.025273,
+            "prediction_flip_count": 169,
+            "test_illicit_flip_count": 3
+          }
+        }
+      },
+      {
+        "condition_id": "selective_regional_40pct",
+        "mechanism": "selective_regional",
+        "missing_rate": 0.4,
+        "missing_pct": 40,
+        "is_reference": false,
+        "ledger_summary": {
+          "total_reference_edges": 234355,
+          "observed": 140613,
+          "missing": 46931,
+          "delayed": 18720,
+          "unverified": 28091,
+          "state_counts": {
+            "observed": 140613,
+            "missing": 46931,
+            "delayed": 18720,
+            "unverified": 28091
+          },
+          "observed_edges_in_view": 140613,
+          "hidden_edges_count": 93742,
+          "non_observed_total": 93742,
+          "observed_rate": 0.6,
+          "non_observed_rate": 0.4,
+          "effective_missing_rate": 0.4,
+          "is_simulated": true
+        },
+        "structure": {
+          "num_nodes": 203769,
+          "edge_count": 140613,
+          "edge_retention_rate": 0.6,
+          "wcc_count": 69052,
+          "largest_wcc_size": 3703,
+          "largest_wcc_share": 0.018173,
+          "isolated_nodes": 44786,
+          "mean_total_degree": 1.3801,
+          "density": 3.38650231707565e-06
+        },
+        "models": {
+          "graphsage": {
+            "display_name": "GraphSAGE",
+            "threshold": 0.8585,
+            "pr_auc": 0.0478,
+            "roc_auc": 0.7019,
+            "f1": 0.0376,
+            "precision": 0.0264,
+            "recall": 0.0651,
+            "mean_abs_prob_shift": 0.02747,
+            "p95_abs_prob_shift": 0.146486,
+            "max_abs_prob_shift": 0.754254,
+            "prediction_flip_rate": 0.023777,
+            "prediction_flip_count": 159,
+            "test_illicit_flip_count": 5
+          },
+          "gat": {
+            "display_name": "GAT",
+            "threshold": 0.8206,
+            "pr_auc": 0.0486,
+            "roc_auc": 0.7226,
+            "f1": 0.0548,
+            "precision": 0.0351,
+            "recall": 0.1243,
+            "mean_abs_prob_shift": 0.045065,
+            "p95_abs_prob_shift": 0.253173,
+            "max_abs_prob_shift": 0.760975,
+            "prediction_flip_rate": 0.052041,
+            "prediction_flip_count": 348,
+            "test_illicit_flip_count": 10
+          }
+        }
+      }
+    ]
+  },
+  "figures": {
+    "performance_degradation": "C:\\Users\\asus\\OneDrive\\Desktop\\Graph Project Data Engineering\\reports\\figures\\provenance_performance_degradation.png",
+    "prediction_drift": "C:\\Users\\asus\\OneDrive\\Desktop\\Graph Project Data Engineering\\reports\\figures\\provenance_prediction_drift.png",
+    "observed_vs_reference_structure": "C:\\Users\\asus\\OneDrive\\Desktop\\Graph Project Data Engineering\\reports\\figures\\provenance_observed_vs_reference_structure.png"
+  },
+  "artifacts": {
+    "reference_graph": "C:\\Users\\asus\\OneDrive\\Desktop\\Graph Project Data Engineering\\data\\reference\\reference_graph.pt",
+    "observed_graph": "C:\\Users\\asus\\OneDrive\\Desktop\\Graph Project Data Engineering\\data\\processed\\provenance\\observed_graph.pt",
+    "provenance_ledger_csv": "C:\\Users\\asus\\OneDrive\\Desktop\\Graph Project Data Engineering\\data\\processed\\provenance\\provenance_ledger.csv"
+  },
+  "total_pipeline_seconds": 123.3
+}
