@@ -28,27 +28,62 @@ An end-to-end **full-stack research and decision-support platform** for temporal
 
 ## System Architecture
 
-```text
-┌──────────────────────────────────────────────────────────────────────────┐
-│  React 19 + TypeScript + Vite + Tailwind CSS + Shadcn/UI (14 Pages)      │
-│  TanStack Query + Axios  │  Cytoscape.js Subgraphs  │  Recharts Analytics│
-│  Real-Time WebSocket Job Monitor (/api/v1/jobs/ws) + Polling Fallback    │
-└────────────────────────────────────┬─────────────────────────────────────┘
-                                     │ HTTP/JSON REST + WebSocket
-┌────────────────────────────────────▼─────────────────────────────────────┐
-│  FastAPI Backend (backend/app/)                                          │
-│  • 14 Domain Route Modules & Typed Pydantic v2 Schemas                   │
-│  • Background Job Orchestrator (ThreadPoolExecutor + WS Broadcaster)     │
-│  • SQLAlchemy 2.0 ORM -> PostgreSQL 16 (8 Audit & Persistence Tables)    │
-└────────────────────────────────────┬─────────────────────────────────────┘
-                                     │ Clean Service Boundary
-┌────────────────────────────────────▼─────────────────────────────────────┐
-│  Modular ML & Temporal Graph Engine (ml_engine/)                         │
-│  • Data Ingestion • Temporal Graphs • Baselines & GNNs (GraphSAGE, GAT)  │
-│  • Group Motifs • Partial Observability • Reliability • Acquisition      │
-│  • Verified 3-Hop Updates • ADWIN/Page-Hinkley Drift • Prioritisation    │
-└──────────────────────────────────────────────────────────────────────────┘
+![Evidence-Aware Temporal Graph Fraud Analytics — End-to-End System Architecture](reports/figures/system_architecture.png)
+
+<details>
+<summary><strong>Interactive Mermaid Architecture Diagram (for Markdown / Research Papers)</strong></summary>
+
+```mermaid
+flowchart TB
+    subgraph T1["Tier 1 — Chronological Ingestion & Reference Isolation"]
+        RAW["Elliptic Streams (203,769 tx, 234,355 edges, t1..t49)"] --> SPLIT["Chronological Split & Leakage Guard (train t1-t34 | val t35-t42 | test t43-t49)"]
+        SPLIT --> OBS["ObservedGraphView + Provenance Ledger ({Observed, Missing, Delayed, Unverified})"]
+        REF["ReferenceGraphOracle (data/reference/reference_graph.pt — Isolated from Scoring)"]
+    end
+
+    subgraph T2["Tier 2 — Decoupled Risk, Motif & Reliability Engine (ml_engine/)"]
+        SCORER["Dual-Family Risk Scorers (GraphSAGE, GAT L=2, LR, RF, XGBoost -> p_i)"]
+        GROUP["Suspicious Group & Motif Analyzer (150 clusters vs 30 benign controls)"]
+        REL["Evidence Reliability Quantifier (Coverage C_i + Stability S_i + Degree V_i -> R_i)"]
+        SCORER --> GROUP
+    end
+
+    subgraph T3["Tier 3 — Closed-Loop Acquisition, Verification & Adaptation"]
+        ACQ["Submodular Selective Acquisition (argmax E[dQ]*exp(-gamma*overlap)/C)"]
+        GATE["Pre-Ingestion Verification Gate (Schema, Duplicate, Temporal & Provenance Checks)"]
+        INC["Exact 3-Hop Subgraph Updater (N_3(U_0) -> 0.0 drift, 9.4x-45.6x speedup)"]
+        DRIFT["Drift & Cold-Start Monitor (ADWIN, Page-Hinkley, Non-Fabricated Low-History)"]
+    end
+
+    subgraph T4["Tier 4 — API Service Layer, Warm Cache & Persistence"]
+        API["FastAPI REST + WebSocket Gateway (/api/v1/*, /api/v1/jobs/ws)"]
+        CACHE["Thread-Safe mtime-Keyed CSV Offset Index, GNN Cache & ThreadPoolExecutor"]
+        PG[("PostgreSQL 16 (8 Audit & Persistence Tables via SQLAlchemy 2.0)")]
+        API <--> CACHE <--> PG
+    end
+
+    subgraph T5["Tier 5 — Code-Split Analyst Workbench (React 19 + TypeScript)"]
+        UI["14 Lazy-Loaded Analytical Views + Cytoscape.js Subgraphs + Recharts"]
+        QUEUE["Capacity Triage Queue (K) & Validated Feedback Gate (is_validated=True)"]
+    end
+
+    SPLIT --> SCORER
+    OBS --> SCORER
+    OBS --> REL
+    REL --> ACQ
+    REL --> DRIFT
+    REF -. "Verified Retrieval Only" .-> GATE
+    ACQ --> GATE --> INC
+    ACQ --> API
+    INC --> CACHE
+    DRIFT --> PG
+    API --> UI
+    CACHE --> UI
+    PG --> QUEUE
+    QUEUE -. "Audit Trail & Validated Dispositions" .-> PG
 ```
+
+</details>
 
 ---
 
@@ -72,6 +107,7 @@ An end-to-end **full-stack research and decision-support platform** for temporal
 - **Evidence Reliability (Phase 7, `20%` selective missingness):** Isolated **`7,652` High-Risk/Low-Reliability** alerts (`ECE = 0.25868` on low-reliability test nodes vs. `0.12497` on high-reliability nodes).
 - **Selective Acquisition (Phase 8):** Across budgets `50–500`, `selective_reliability_aware` resolved **`126–614` HR-LR uncertain cases** (vs. `75–239` random and `73–377` fixed-priority).
 - **Exact Incremental Updates (Phase 9, `N = 203,769`):** Recomputing strictly the $3$-hop enclosing subgraph (`0.50%–1.75%` of nodes for `1–200` edges) achieved **`0.0` maximum prediction difference** vs. full-graph GAT inference with **`9.40x–45.60x` speedup** (`44.31–216.27 ms` vs. `1,872.23–2,126.40 ms`).
+- **Warm API Serving & Code-Split UI (Phase 12/13):** mtime-validated CSV byte-offset indexing and model caching cut transaction search (`1,448 ms -> 67.79 ms`), scoring (`5,659 ms -> 207.94 ms`), and unified dossier latency (`7,408 ms -> 419.07 ms`) by **`17.7x–27.2x`**, while React route-level code splitting cut initial bundle size by `72.6%` (`1,567 kB -> 429.89 kB`).
 - **Investigation Queue (Phase 11):** At capacity `K=100`, evidence-aware ranking lifted `Precision@100` (`0.05` vs. `0.03` fraud-score-only) and well-evidenced triage share (`0.78` vs. `0.51`).
 
 <details>

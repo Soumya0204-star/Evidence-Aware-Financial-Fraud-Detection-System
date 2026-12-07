@@ -6,6 +6,7 @@ import json
 import logging
 import os
 from pathlib import Path
+import threading
 import time
 from typing import Any
 
@@ -33,6 +34,9 @@ from ml_engine.data_ingestion.validator import (
 from ml_engine.data_ingestion.visualizer import generate_audit_figures
 
 logger = logging.getLogger(__name__)
+
+_TX_QUERY_LOCK = threading.RLock()
+_TX_QUERY_CACHE: dict[tuple[str, int], dict[str, Any]] = {}
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_CONFIG_PATH = REPO_ROOT / "ml_engine" / "configs" / "default.yaml"
@@ -377,11 +381,22 @@ def query_processed_transactions(
             "items": [],
         }
 
-    # Read metadata + first 6 feature columns for fast, bounded API table inspection
-    header_cols = pd.read_csv(tx_path, nrows=0).columns.tolist()
-    meta_cols = [c for c in ("tx_id", "timestep", "split", "label", "is_labeled") if c in header_cols]
-    sample_feat_cols = [c for c in header_cols if c.startswith("feat_")][:6]
-    df = pd.read_csv(tx_path, usecols=meta_cols + sample_feat_cols)
+    mtime_ns = tx_path.stat().st_mtime_ns
+    cache_key = (str(tx_path.resolve()), mtime_ns)
+    with _TX_QUERY_LOCK:
+        entry = _TX_QUERY_CACHE.get(cache_key)
+        if entry is None:
+            # Read metadata + first 6 feature columns once per file revision
+            header_cols = pd.read_csv(tx_path, nrows=0).columns.tolist()
+            meta_cols = [c for c in ("tx_id", "timestep", "split", "label", "is_labeled") if c in header_cols]
+            sample_feat_cols = [c for c in header_cols if c.startswith("feat_")][:6]
+            loaded_df = pd.read_csv(tx_path, usecols=meta_cols + sample_feat_cols)
+            entry = {"df": loaded_df, "sample_feat_cols": sample_feat_cols}
+            _TX_QUERY_CACHE.clear()
+            _TX_QUERY_CACHE[cache_key] = entry
+
+    df: pd.DataFrame = entry["df"]
+    sample_feat_cols: list[str] = entry["sample_feat_cols"]
 
     if tx_id is not None:
         df = df[df["tx_id"] == tx_id]

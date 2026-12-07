@@ -2,10 +2,12 @@
 
 from dataclasses import dataclass
 from datetime import datetime, timezone
+import io
 import json
 import logging
 import os
 from pathlib import Path
+import threading
 import time
 from typing import Any
 
@@ -33,7 +35,43 @@ DEFAULT_CONFIG_PATH = REPO_ROOT / "ml_engine" / "configs" / "default.yaml"
 PHASE1_MANIFEST = "_phase1_manifest.json"
 PHASE3_MANIFEST = "_phase3_manifest.json"
 
+_CACHE_LOCK = threading.RLock()
 _LOADED_MODELS_CACHE: dict[tuple[str, int], dict[str, Any]] = {}
+_TX_OFFSET_INDEX_CACHE: dict[tuple[str, int], dict[str, Any]] = {}
+
+
+def _get_tx_row_fast(tx_path: Path, tx_id: int) -> pd.DataFrame:
+    """Lookup and parse a single transaction row via an mtime-validated byte-offset index."""
+    mtime_ns = tx_path.stat().st_mtime_ns
+    cache_key = (str(tx_path.resolve()), mtime_ns)
+    with _CACHE_LOCK:
+        index_entry = _TX_OFFSET_INDEX_CACHE.get(cache_key)
+        if index_entry is None:
+            offsets: dict[int, int] = {}
+            with open(tx_path, "rb") as fh:
+                header_bytes = fh.readline()
+                headers = header_bytes.decode("utf-8").rstrip("\r\n").split(",")
+                tx_col_idx = headers.index("tx_id")
+                while True:
+                    pos = fh.tell()
+                    line = fh.readline()
+                    if not line:
+                        break
+                    parts = line.split(b",", tx_col_idx + 2)
+                    if len(parts) > tx_col_idx:
+                        offsets[int(float(parts[tx_col_idx]))] = pos
+            index_entry = {"header_bytes": header_bytes, "offsets": offsets}
+            _TX_OFFSET_INDEX_CACHE.clear()
+            _TX_OFFSET_INDEX_CACHE[cache_key] = index_entry
+
+    offset = index_entry["offsets"].get(int(tx_id))
+    if offset is None:
+        raise KeyError(f"Transaction ID {tx_id} was not found in transactions_clean.csv.")
+
+    with open(tx_path, "rb") as fh:
+        fh.seek(offset)
+        row_bytes = fh.readline()
+    return pd.read_csv(io.BytesIO(index_entry["header_bytes"] + row_bytes))
 
 
 @dataclass(slots=True)
@@ -420,26 +458,20 @@ def predict_transaction_with_baselines(
         )
 
     tx_path = cfg.processed_dir / "transactions_clean.csv"
-    df_meta = pd.read_csv(tx_path, usecols=["tx_id", "timestep", "split", "label", "is_labeled"])
-    match_idx = df_meta.index[df_meta["tx_id"] == tx_id].tolist()
-    if not match_idx:
-        raise KeyError(f"Transaction ID {tx_id} was not found in transactions_clean.csv.")
-
-    row_num = match_idx[0]
-    row_df = pd.read_csv(tx_path, skiprows=range(1, row_num + 1), nrows=1)
+    row_df = _get_tx_row_fast(tx_path=tx_path, tx_id=tx_id)
     row_meta = row_df.iloc[0]
 
     manifest_path = cfg.baselines_dir / PHASE3_MANIFEST
     mtime_ns = manifest_path.stat().st_mtime_ns
     cache_key = (str(cfg.baselines_dir.resolve()), mtime_ns)
-    if cache_key not in _LOADED_MODELS_CACHE:
-        loaded_bundle: dict[str, Any] = {}
-        for m_key in ("logistic_regression", "random_forest", "xgboost"):
-            loaded_bundle[m_key] = joblib.load(cfg.baselines_dir / f"{m_key}.joblib")
-        _LOADED_MODELS_CACHE.clear()
-        _LOADED_MODELS_CACHE[cache_key] = loaded_bundle
-
-    bundle = _LOADED_MODELS_CACHE[cache_key]
+    with _CACHE_LOCK:
+        if cache_key not in _LOADED_MODELS_CACHE:
+            loaded_bundle: dict[str, Any] = {}
+            for m_key in ("logistic_regression", "random_forest", "xgboost"):
+                loaded_bundle[m_key] = joblib.load(cfg.baselines_dir / f"{m_key}.joblib")
+            _LOADED_MODELS_CACHE.clear()
+            _LOADED_MODELS_CACHE[cache_key] = loaded_bundle
+        bundle = _LOADED_MODELS_CACHE[cache_key]
     predictions = []
     for m_key, payload in bundle.items():
         feat_cols = payload["feature_cols"]

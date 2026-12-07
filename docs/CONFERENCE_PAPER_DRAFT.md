@@ -27,6 +27,8 @@ Rather than treating GNN probability as sufficient for escalation, this paper de
 
 ## 3. Methodology
 
+![Figure 1: Five-tier system architecture illustrating reference-vs.-observed isolation, decoupled scoring and reliability quantification, verified 3-hop incremental updating, and PostgreSQL-backed analyst triage.](../reports/figures/system_architecture.png)
+
 ### 3.1 Chronological & Provenance Isolation
 We partition Elliptic dynamically by sorted timesteps (`train`: `t1–t34`, `136,265` nodes; `val`: `t35–t42`, `37,820` nodes; `test`: `t43–t49`, `29,684` nodes) with `0` cross-split edges and train-only feature imputation/scaling. Unlabeled transactions (`157,205`) remain explicitly marked `unknown`. Reference topology (`234,355` edges) is isolated in an unqueried store while controlled missingness (`5%–40%` under `random`, `temporal_delay`, and `selective_regional` mechanisms) yields an **Observed Graph View** and per-edge provenance states (`observed`, `missing`, `delayed`, `unverified`).
 

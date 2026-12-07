@@ -343,8 +343,8 @@ def _load_cases_cached(cfg: Phase11Config) -> dict[str, Any] | None:
     if key in _INV_CACHE:
         return _INV_CACHE[key]
 
-    df = pd.read_csv(csv_path)
-    df["suspicious_groups"] = df["suspicious_groups"].astype("string").fillna("")
+    df = pd.read_csv(csv_path, dtype={"suspicious_groups": "string"}, low_memory=False)
+    df["suspicious_groups"] = df["suspicious_groups"].fillna("")
     by_case = df.set_index("case_id", drop=False)
     entry = {"df": df, "by_case": by_case}
     _INV_CACHE.clear()

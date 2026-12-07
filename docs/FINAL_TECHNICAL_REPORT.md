@@ -70,29 +70,53 @@ The system organizes fraud assessment into 12 deterministic, leakage-guarded pha
 ---
 
 ## 7. System Architecture
+
+![System Architecture](../reports/figures/system_architecture.png)
+
+```mermaid
+flowchart TB
+    subgraph T1["Tier 1 — Chronological Ingestion & Reference Isolation"]
+        RAW["Elliptic Streams (203,769 tx, 234,355 edges, t1..t49)"] --> SPLIT["Chronological Split & Leakage Guard"]
+        SPLIT --> OBS["ObservedGraphView + Provenance Ledger"]
+        REF["ReferenceGraphOracle (Isolated Store)"]
+    end
+    subgraph T2["Tier 2 — Decoupled Risk, Motif & Reliability Engine"]
+        SCORER["Dual Risk Scorers (GraphSAGE, GAT, LR, RF, XGB -> p_i)"]
+        GROUP["Suspicious Group & Motif Analyzer (150 vs 30 controls)"]
+        REL["Evidence Reliability Quantifier (C_i, S_i, V_i -> R_i)"]
+    end
+    subgraph T3["Tier 3 — Closed-Loop Acquisition, Verification & Adaptation"]
+        ACQ["Submodular Acquisition (argmax E[dQ]*exp(-gamma*overlap)/C)"]
+        GATE["Pre-Ingestion Verification Gate"]
+        INC["Exact 3-Hop Updater (N_3(U_0) -> 0.0 drift)"]
+        DRIFT["ADWIN/Page-Hinkley Drift & Cold-Start Engine"]
+    end
+    subgraph T4["Tier 4 — FastAPI Gateway, Warm Cache & PostgreSQL 16"]
+        API["FastAPI REST + WebSocket (/api/v1/*, /jobs/ws)"]
+        CACHE["mtime-Validated Offset Index & GNN Cache + ThreadPool"]
+        PG[("PostgreSQL 16 (8 Audit & Persistence Tables)")]
+    end
+    subgraph T5["Tier 5 — Code-Split Analyst Workbench (React 19)"]
+        UI["14 Lazy-Loaded Analytical Pages + Cytoscape.js + Recharts"]
+        QUEUE["Capacity Triage Queue (K) & Validated Feedback Loop"]
+    end
+    SPLIT --> SCORER --> GROUP
+    OBS --> SCORER
+    OBS --> REL
+    REL --> ACQ --> GATE --> INC
+    REL --> DRIFT
+    REF -. "Verified Retrieval Only" .-> GATE
+    ACQ --> API
+    INC --> CACHE
+    DRIFT --> PG
+    API <--> CACHE <--> PG
+    API --> UI
+    CACHE --> UI
+    PG --> QUEUE
+    QUEUE -. "Audit Trail & Validated Dispositions" .-> PG
 ```
-+-------------------------------------------------------------------+
-|  React 19 + TypeScript + Vite + Tailwind + Shadcn/UI Workbench    |
-|  14 Pages | TanStack Query + Axios | Recharts | Cytoscape.js      |
-|  Live WebSocket Job Stream (/api/v1/jobs/ws) + Polling Fallback   |
-+---------------------------------+---------------------------------+
-                                  | REST (HTTP/JSON) + WebSocket
-+---------------------------------v---------------------------------+
-|  FastAPI Backend (backend/app/)                                   |
-|  - Route Modules: health, system, jobs, datasets, transactions,   |
-|    graph, models, gnn, groups, provenance, reliability,           |
-|    acquisition, graph_updates, drift, investigations              |
-|  - JobManager (ThreadPoolExecutor + WS event broadcaster)         |
-|  - SQLAlchemy 2.0 ORM -> PostgreSQL 16 (8 persistent audit tables)|
-+---------------------------------+---------------------------------+
-                                  | Strict Boundary Call
-+---------------------------------v---------------------------------+
-|  Modular ML & Graph Engine (ml_engine/)                           |
-|  - PyTorch Geometric (GraphSAGE, GAT) | XGBoost | scikit-learn    |
-|  - Isolated Stores: data/reference/ vs. data/processed/           |
-+-------------------------------------------------------------------+
-```
-PostgreSQL 16 persists `dataset_ingestion_runs`, `acquisition_runs`, `acquisition_events`, `graph_update_runs`, `graph_update_outcomes`, `investigation_feedback`, `background_jobs`, and `system_settings_audit`.
+
+The system enforces five architectural boundaries: (1) strict separation between `ReferenceGraphOracle` and runtime inference tensors; (2) explicit decoupling of fraud probability $p_i$ from composite reliability $R_i$; (3) pre-ingestion verification gating before graph mutation; (4) thread-safe mtime-validated byte-offset CSV indexing (`_TX_OFFSET_INDEX_CACHE`) and checkpoint caching paired with PostgreSQL 16 (`dataset_ingestion_runs`, `acquisition_runs`, `acquisition_events`, `graph_update_runs`, `graph_update_outcomes`, `investigation_feedback`, `background_jobs`, `system_settings_audit`); and (5) `React.lazy` route code splitting on the frontend.
 
 ---
 
@@ -198,9 +222,10 @@ All 11 experimental phases ran end-to-end sequentially (`seed = 42`) in `2,296.2
 - Filtering out `50` unvalidated/deferred records from a `150`-entry simulated feedback pool improved test calibration (`Brier 0.12859 -> 0.09364`) slightly better than including noisy unvalidated feedback (`Brier 0.09700`).
 
 ### 11.8 Full-Stack API & PostgreSQL Performance (`reports/api_performance_report.json`)
-Measured against live PostgreSQL 16 (`8.96 ms` DB latency) across 5 warm runs per endpoint:
-- Lightweight & indexed endpoints (`14–82 ms` mean): `GET /health` (`16.85 ms`), `GET /system/settings` (`14.40 ms`), `GET /graph/neighborhood/{tx_id}` (`40.04 ms`), `GET /groups/{id}` (`32.91 ms`), `GET /provenance/edges` (`52.84 ms`), `GET /acquisition/candidates` (`67.02 ms`), `GET /investigations/cases` (`81.55 ms`), `PUT /system/settings` (`39.15 ms`), `POST /investigations/feedback` (`68.19 ms`).
-- Heavy CSV / checkpoint reload endpoints: `GET /transactions` (`1,448.08 ms` mean reading `transactions_clean.csv`), `POST /predictions/transaction` (`5,658.92 ms` reloading checkpoints), `GET /transactions/{tx_id}/dossier` (`7,407.82 ms`), `POST /acquisition/execute` (`20,369.93 ms`).
+Measured against live PostgreSQL 16 (`8.70 ms` DB ping) across 5 warm runs per endpoint after Phase 13 mtime-validated offset indexing and caching optimizations:
+- **Sub-100 ms operational & cached endpoints (`18–70 ms` mean):** `GET /system/settings` (`18.67 ms`), `GET /system/overview` (`19.91 ms`), `GET /health` (`25.10 ms`), `GET /groups/{id}` (`40.25 ms`), `GET /groups` (`42.23 ms`), `GET /provenance/edges` (`43.79 ms`), `GET /graph/neighborhood/{tx_id}` (`44.69 ms`), `GET /investigations/cases/{case_id}` (`45.86 ms`), `GET /acquisition/candidates` (`64.22 ms`), `GET /investigations/cases` (`64.93 ms`), `GET /transactions` (`67.79 ms`, reduced **`21.4x`** from `1,448.08 ms` prior to caching), `PUT /system/settings` (`39.92 ms`), `POST /investigations/feedback` (`73.24 ms`).
+- **Multi-model & aggregation endpoints (`148–587 ms` mean):** `GET /drift/cold-start` (`148.29 ms`), `GET /reliability/transactions` (`176.37 ms`), `POST /predictions/transaction` (`207.94 ms`, reduced **`27.2x`** from `5,658.92 ms`), `GET /transactions/{tx_id}/dossier` (`419.07 ms`, reduced **`17.7x`** from `7,407.82 ms`), `GET /system/dashboard` (`587.18 ms`).
+- **Stateful simulation write (`POST /acquisition/execute`, budget=10):** `21,630.37 ms` (mutates `observed_graph.pt`, recomputes reliability/predictions, and persists `10` events + run audit to PostgreSQL).
 
 ---
 
@@ -213,7 +238,7 @@ Our findings demonstrate that accuracy and even standalone PR-AUC fail to tell t
 1. **Simulated Provenance, Missingness & Feedback:** Elliptic lacks real bank evidence provenance, arrival delays, verification fees, and analyst dispositions; Phases 6, 8, 9, and 11 evaluate controlled simulations (`seed=42`).
 2. **Unsupported Financial Exposure & Entities:** Elliptic contains only transaction nodes (`165` anonymized features), so financial exposure ranking (`exposure_supported=False`), account tenure, and device/merchant graphs could not be tested on this dataset.
 3. **Lack of Explicit Fraud-Ring Ground Truth:** Group evaluation in Phase 5 measures post-hoc illicit purity (`0.718`) and lift (`7.36x`) rather than verified ring labels.
-4. **CSV & Cold-Load API Bottlenecks:** Synchronous per-request CSV scans (`1.45 s`) and checkpoint loading (`5.66 s`) create high single-request dossier latency (`7.41 s`), requiring background jobs or in-memory singleton caching in production.
+4. **Single-Process Threading & Graph File Locking:** While mtime-validated caching reduced dossier latency to `419.07 ms` and transactions listing to `67.79 ms`, background jobs still share a FastAPI `ThreadPoolExecutor` and mutate `observed_graph.pt` on local disk rather than using an external Redis/Celery worker queue and indexed PostgreSQL node/edge tables.
 5. **Single-Tenant Workbench Auth & Chrome UI Automation Gap:** No multi-user OAuth/RBAC is implemented (single-tenant audit attribution instead), and automated Chrome DevTools clicks could not execute because Chrome remote debugging was disabled on the host.
 
 ---

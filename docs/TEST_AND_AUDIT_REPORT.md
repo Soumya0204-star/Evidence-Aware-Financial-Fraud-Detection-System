@@ -31,8 +31,8 @@
    - **Result:** **`51 passed, 0 failed, 0 skipped`** (`78.62s`, `7` library deprecation/sklearn single-label warnings).
 2. **Backend API, WebSocket & Live PostgreSQL Integration (`pytest -c backend\pytest.ini backend\tests -v` with `TEST_POSTGRES_URL`):**
    - **Result:** **`29 passed, 0 failed, 0 skipped`** (`47.32s`, `7` warnings), including `test_live_postgresql_connection`, `test_system_settings_persists_to_database_with_audit_trail`, `test_background_jobs_persistence_polling_and_websocket`, and `test_transaction_dossier_endpoint_returns_unified_data_or_404`.
-3. **Frontend TypeScript & Vite Production Build (`Set-Location frontend; npm run build`):**
-   - **Result:** **Exited `0`** (`tsc -b && vite build`, `2,181` modules transformed in `34.67s`; dist JS `1,567.09 kB` / `448.10 kB` gzip).
+3. **Frontend TypeScript & Vite Production Build Check (`Set-Location frontend; npm run build`):**
+   - **Result:** **Exited `0`** (`tsc -b && vite build`, `2,182` modules transformed in `31.88s`, zero chunk-size warnings; initial code-split entry JS reduced `72.6%` from `1,567.09 kB` to `429.89 kB` / `138.19 kB` gzip).
 
 ---
 
@@ -59,34 +59,34 @@ Generated **`28` PNG visualizations** in `reports/figures/` alongside structured
 ---
 
 ## 5. Application, PostgreSQL & API Performance Benchmarks
-Measured via `reports/api_performance_report.json` against live PostgreSQL 16 (`8.96 ms` query ping, `5` warm timed runs per read endpoint):
+Measured via [reports/api_performance_report.json](../reports/api_performance_report.json) against live PostgreSQL 16 (`8.70 ms` query ping, `5` warm timed runs per read endpoint) **after** Phase 13 mtime-validated CSV byte-offset indexing and model caching:
 
 ### Read Endpoint Latencies
-| Endpoint | Mean (ms) | Median (ms) | P95 (ms) | Notes / Observed Bottleneck |
+| Endpoint | Mean (ms) | Median (ms) | P95 (ms) | Architecture / Cache Behavior |
 |---|---:|---:|---:|---|
-| `GET /api/v1/system/settings` | 14.40 | 14.07 | 16.69 | PostgreSQL audit query |
-| `GET /api/v1/system/overview` | 15.98 | 15.68 | 18.49 | Live DB health + 14-module registry |
-| `GET /api/v1/health` | 16.85 | 16.87 | 18.94 | Live PostgreSQL ping + ML boundary |
-| `GET /api/v1/groups/SG-0940` | 32.91 | 32.09 | 35.16 | Subgraph + motif lookup |
-| `GET /api/v1/graph/neighborhood/215305` | 40.04 | 40.80 | 43.53 | Graph neighborhood traversal |
-| `GET /api/v1/investigations/cases/case_218397213` | 46.69 | 46.84 | 48.88 | Single-case detail + DB feedback |
-| `GET /api/v1/groups?limit=25` | 47.75 | 49.91 | 57.23 | JSON group list query |
-| `GET /api/v1/provenance/edges?limit=25` | 52.84 | 51.16 | 60.70 | Edge ledger slice |
-| `GET /api/v1/acquisition/candidates?limit=25` | 67.02 | 66.94 | 78.93 | Candidate ranking query |
-| `GET /api/v1/investigations/cases?limit=25` | 81.55 | 79.35 | 95.45 | Capacity-sorted queue query |
-| `GET /api/v1/drift/cold-start?limit=25` | 178.09 | 177.10 | 190.24 | Tiered CSV filter |
-| `GET /api/v1/reliability/transactions?limit=25` | 238.35 | 275.02 | 280.94 | Node reliability CSV filter |
-| `GET /api/v1/system/dashboard` | 520.77 | 474.79 | 622.39 | Aggregates 11 JSON reports + 8 SQL counts |
-| `GET /api/v1/transactions?limit=25` | 1,448.08 | 1,418.14 | 1,610.50 | Cold CSV scan across 203,769 rows |
-| `POST /api/v1/predictions/transaction` | 5,658.92 | 5,634.21 | 5,880.30 | Reloads PyTorch/PyG graph & checkpoints per call |
-| `GET /api/v1/transactions/215305/dossier` | 7,407.82 | 7,281.76 | 7,838.77 | Combines CSV scan + checkpoint load + reliability/queue lookups |
+| `GET /api/v1/system/settings` | 18.67 | 19.22 | 20.45 | PostgreSQL audit query |
+| `GET /api/v1/system/overview` | 19.91 | 19.49 | 22.01 | Live DB health + 14-module registry |
+| `GET /api/v1/health` | 25.10 | 21.17 | 34.61 | Live PostgreSQL ping + ML boundary |
+| `GET /api/v1/groups/SG-0940` | 40.25 | 39.79 | 46.49 | Subgraph + motif lookup |
+| `GET /api/v1/groups?limit=25` | 42.23 | 42.92 | 45.57 | JSON group list query |
+| `GET /api/v1/provenance/edges?limit=25` | 43.79 | 42.57 | 50.32 | Edge ledger slice |
+| `GET /api/v1/graph/neighborhood/215305` | 44.69 | 41.55 | 51.39 | Graph neighborhood traversal |
+| `GET /api/v1/investigations/cases/case_218397213` | 45.86 | 45.99 | 48.71 | Single-case detail + DB feedback |
+| `GET /api/v1/acquisition/candidates?limit=25` | 64.22 | 65.32 | 73.34 | Candidate ranking query |
+| `GET /api/v1/investigations/cases?limit=25` | 64.93 | 64.87 | 70.09 | Capacity-sorted queue query (`low_memory=False` typed load) |
+| `GET /api/v1/transactions?limit=25` | **67.79** | 70.18 | 76.73 | Cached metadata projection (**21.4x faster** vs. `1,448.08 ms` uncached) |
+| `GET /api/v1/drift/cold-start?limit=25` | 148.29 | 147.72 | 157.48 | mtime-cached tiered filter |
+| `GET /api/v1/reliability/transactions?limit=25` | 176.37 | 161.54 | 229.07 | mtime-cached node reliability filter |
+| `POST /api/v1/predictions/transaction` | **207.94** | 211.93 | 221.30 | Byte-offset CSV seek + cached models (**27.2x faster** vs. `5,658.92 ms`) |
+| `GET /api/v1/transactions/215305/dossier` | **419.07** | 415.05 | 453.98 | Warm multi-phase dossier aggregation (**17.7x faster** vs. `7,407.82 ms`) |
+| `GET /api/v1/system/dashboard` | 587.18 | 611.84 | 651.69 | Aggregates 11 JSON reports + 8 PostgreSQL counts |
 
 ### Live PostgreSQL Write Persistence Operations
 | Write Endpoint | Measured Latency (ms) | Verified Tables Updated |
 |---|---:|---|
-| `PUT /api/v1/system/settings` | 39.15 | `system_settings_audit` |
-| `POST /api/v1/investigations/feedback` | 68.19 | `investigation_feedback` |
-| `POST /api/v1/acquisition/execute (budget=10)` | 20,369.93 | `acquisition_runs`, `acquisition_events` (`10` events persisted, then cleanly reset) |
+| `PUT /api/v1/system/settings` | 39.92 | `system_settings_audit` |
+| `POST /api/v1/investigations/feedback` | 73.24 | `investigation_feedback` |
+| `POST /api/v1/acquisition/execute (budget=10)` | 21,630.37 | `acquisition_runs`, `acquisition_events` (`10` events persisted, then cleanly reset) |
 
 ### Frontend & Interactive Verification Notes
 - All **14 React SPA routes**, **31 REST endpoints**, and **WebSocket `/api/v1/jobs/ws`** were verified live against running Vite (`5173`) and FastAPI (`8000`) servers prior to final PostgreSQL benchmarking.
